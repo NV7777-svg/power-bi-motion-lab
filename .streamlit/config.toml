@@ -1,0 +1,20 @@
+[theme]
+base = "dark"
+primaryColor = "#5B97FF"
+backgroundColor = "#0F1D3D"
+secondaryBackgroundColor = "#09152F"
+textColor = "#F5F8FD"
+borderColor = "#25396A"
+linkColor = "#8CC4F5"
+font = "'Segoe UI', Arial, sans-serif"
+codeFont = "Consolas, 'Courier New', monospace"
+
+[theme.sidebar]
+backgroundColor = "#08122A"
+secondaryBackgroundColor = "#0F1D3D"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

@@ -1,0 +1,1760 @@
+{
+ "collections": [
+  {
+   "key": "g7",
+   "name": "From PowerPoint",
+   "desc": "Slide effects rebuilt with live numbers",
+   "slug": "powerpoint",
+   "ids": [
+    "morph-detail",
+    "color-focus",
+    "path-milestone",
+    "exit-swap"
+   ]
+  },
+  {
+   "key": "g4",
+   "name": "Numbers and levels",
+   "desc": "One figure or one level, made clear",
+   "slug": "numbers",
+   "ids": [
+    "fill-level",
+    "route-trace",
+    "dots-count",
+    "digit-roll",
+    "exec-card"
+   ]
+  },
+  {
+   "key": "g5",
+   "name": "Trends and limits",
+   "desc": "When it happened and when it became a problem",
+   "slug": "trends",
+   "ids": [
+    "threshold-cross",
+    "heat-grid",
+    "forecast-range",
+    "day-strip",
+    "small-multiples",
+    "wait-spread"
+   ]
+  },
+  {
+   "key": "g6",
+   "name": "Compare and explain",
+   "desc": "Who moved, by how much and why",
+   "slug": "compare",
+   "ids": [
+    "waterfall-steps",
+    "slope-shift",
+    "target-land",
+    "total-splits",
+    "more-or-fewer",
+    "ranked-list",
+    "rollout-stages",
+    "range-median",
+    "vital-few"
+   ]
+  },
+  {
+   "key": "g1",
+   "name": "Motion library",
+   "desc": "General moves for any page",
+   "slug": "general",
+   "ids": [
+    "arrow-flip",
+    "number-highlight",
+    "text-highlight",
+    "progress-bar",
+    "line-draw",
+    "bars-grow",
+    "bar-race",
+    "donut",
+    "drop-in",
+    "card-stagger",
+    "count-up",
+    "ring-fill",
+    "toggle-roll"
+   ]
+  },
+  {
+   "key": "g0",
+   "name": "Used in a live report",
+   "desc": "Techniques proven in production",
+   "slug": "report",
+   "ids": [
+    "kpi-count",
+    "bars-move",
+    "toggle-slide",
+    "calendar-ripple",
+    "ring-number",
+    "one-spring",
+    "event-progress",
+    "overdue-cue"
+   ]
+  },
+  {
+   "key": "g3",
+   "name": "Video only",
+   "desc": "For recordings and decks",
+   "slug": "video",
+   "ids": [
+    "zoom-in",
+    "zoom-out",
+    "word-swap",
+    "letter-stagger",
+    "dot-drop",
+    "slicer-drag",
+    "tooltip-pop",
+    "claim-lands",
+    "strip-back",
+    "cursor-click",
+    "filter-panel",
+    "wheel-pie",
+    "highlight-sweep",
+    "morph-button"
+   ]
+  }
+ ],
+ "patterns": [
+  {
+   "id": "morph-detail",
+   "name": "Morph a card into its detail",
+   "group": 7,
+   "collection": "g7",
+   "lead": "The KPI card grows into the full panel and its number moves with it, so nobody loses the thread.",
+   "facts": {
+    "In PowerPoint": "Two slides with the Morph transition. Give the card and the number the same names on both, starting with !!.",
+    "In your report": "The first slide is the start of the animation and the second is the finished state. Only the second needs live values.",
+    "Watch for": "It plays on every redraw. Use it on a drillthrough or tooltip page, where arriving is the point."
+   },
+   "css": ".$ .slide{position:relative;width:500px;max-width:100%;height:250px}\n.$ .card{position:absolute;inset:0;background:#1A3873;border-radius:4px;animation:$-card .8s cubic-bezier(.5,0,.1,1) .3s backwards}\n.$ .num{position:absolute;left:20px;top:14px;font-size:32px;line-height:1.2;font-weight:600;animation:$-number .8s cubic-bezier(.5,0,.1,1) .3s backwards}\n.$ .lab{position:absolute;left:20px;top:54px;font-size:14px;color:#C3D0E4;animation:$-label .8s cubic-bezier(.5,0,.1,1) .3s backwards}\n.$ .bars{position:absolute;left:20px;right:20px;bottom:16px;height:140px;display:flex;align-items:flex-end;gap:8px}\n.$ .bars i{flex:1;height:calc(var(--h)*1%);background:#4C8DFF;transform-origin:bottom;animation:$-detail .4s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(.9s + var(--i)*40ms) backwards}\n@keyframes $-card{from{inset:65px 160px}}\n@keyframes $-number{from{left:180px;top:84px;font-size:44px}}\n@keyframes $-label{from{left:180px;top:140px}}\n@keyframes $-detail{from{opacity:.25;transform:scaleY(0)}}",
+   "html": "<div class='slide'><div class='card'></div><div class='num'>{{value}}</div><div class='lab'>Avg / Day by weekday</div><div class='bars'>{{bars}}</div></div>",
+   "sample": {
+    "value": "578",
+    "bars": "<i style='--i:0;--h:64.6'></i><i style='--i:1;--h:60.4'></i><i style='--i:2;--h:68.8'></i><i style='--i:3;--h:74.0'></i><i style='--i:4;--h:87.5'></i><i style='--i:5;--h:100.0'></i><i style='--i:6;--h:93.8'></i>"
+   },
+   "dax_vars": {
+    "value": "_Value",
+    "bars": "_Bars"
+   },
+   "dax": "VAR _Value = FORMAT([Your Avg per Day Measure], \"#,##0\")   // swap in your names\nVAR _Week =\n    ADDCOLUMNS(\n        SUMMARIZE('Calendar', 'Calendar'[Weekday Number]),\n        \"@v\", [Your Avg per Day Measure] + 0\n    )\nVAR _Max = MAXX(_Week, [@v])\nVAR _First = MINX(_Week, 'Calendar'[Weekday Number])\nVAR _Bars =\n    CONCATENATEX(\n        _Week,\n        \"<i style='--i:\" & ('Calendar'[Weekday Number] - _First) & \";--h:\" & FORMAT(DIVIDE([@v], _Max, 0) * 100, \"0.0\") & \"'></i>\",\n        \"\",\n        'Calendar'[Weekday Number], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.5,
+   "min_size": "530 by 280 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "color-focus",
+   "name": "Everything dims but one",
+   "group": 7,
+   "collection": "g7",
+   "lead": "All the bars appear equal, then the others fade back and one keeps its color.",
+   "facts": {
+    "In PowerPoint": "Emphasis: Object Color or Transparency on the other bars, With Previous, after they have all entered.",
+    "In your report": "The measure decides which bar keeps its color, so the focus follows the data.",
+    "Watch for": "Say why it stands out. The caption line names the reason."
+   },
+   "css": ".$ .plot{display:flex;align-items:flex-end;gap:12px;width:480px;max-width:100%}\n.$ .plot>div{flex:1;text-align:center;font-size:14px;color:#C3D0E4}\n.$ .plot b{color:#fff;font-weight:600}\n.$ .plot i{display:block;height:calc(var(--h)*1.6px);margin:4px 0 6px;background:#345596;animation:$-dim .5s linear .5s backwards}\n.$ .plot .on i{background:#4C8DFF;animation:none}\n.$ p{margin:12px 0 0;text-align:center;font-size:17px;animation:$-reason .4s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .9s backwards}\n@keyframes $-dim{from{background:#4C8DFF}}\n@keyframes $-reason{from{opacity:0;transform:translateY(8px)}}",
+   "html": "<div><div class='plot'>{{bars}}</div><p>{{say}}</p></div>",
+   "sample": {
+    "bars": "<div class=''><b>88</b><i style='--h:62.0'></i>Area A</div><div class=''><b>96</b><i style='--h:67.6'></i>Area B</div><div class='on'><b>142</b><i style='--h:100.0'></i>Area C</div><div class=''><b>79</b><i style='--h:55.6'></i>Area D</div><div class=''><b>90</b><i style='--h:63.4'></i>Area E</div>",
+    "say": "Area C receives 44% more than the average area."
+   },
+   "dax_vars": {
+    "bars": "_Bars",
+    "say": "_Say"
+   },
+   "dax": "VAR _T = ADDCOLUMNS(VALUES('Your Table'[Area]), \"@v\", [Your Requests Measure] + 0)   // swap in your names\nVAR _Max = MAXX(_T, [@v])\nVAR _Avg = AVERAGEX(_T, [@v])\nVAR _Top = MINX(FILTER(_T, [@v] = _Max), 'Your Table'[Area])\nVAR _Bars =\n    CONCATENATEX(\n        _T,\n        \"<div class='\" & IF('Your Table'[Area] = _Top, \"on\", \"\") & \"'><b>\" & FORMAT([@v], \"#,##0\")\n            & \"</b><i style='--h:\" & FORMAT(DIVIDE([@v], _Max, 0) * 100, \"0.0\") & \"'></i>\" & 'Your Table'[Area] & \"</div>\",\n        \"\",\n        'Your Table'[Area], ASC\n    )\nVAR _Say = _Top & \" receives \" & FORMAT(DIVIDE(_Max - _Avg, _Avg, 0), \"0%\") & \" more than the average area.\"",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.3,
+   "min_size": "510 by 290 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "path-milestone",
+   "name": "Marker travels to today",
+   "group": 7,
+   "collection": "g7",
+   "lead": "A marker moves along the plan and stops at today, passing each milestone on the way.",
+   "facts": {
+    "In PowerPoint": "Motion Path: Lines on the marker, with Smooth End on.",
+    "In your report": "The end point is the share of the plan that has elapsed, so the marker stops further along every day.",
+    "Watch for": "It shows time passed, not work done. Pair it with the installed count."
+   },
+   "css": ".$ .plan{position:relative;width:500px;max-width:100%;height:120px}\n.$ .rail{position:absolute;left:0;right:0;top:58px;height:4px;background:#345596}\n.$ .rail i{display:block;height:100%;width:calc(var(--p)*1%);background:#F5C542;animation:$-progress 1.1s cubic-bezier(.5,0,.1,1) .2s backwards}\n.$ .stop{position:absolute;top:52px;left:calc(var(--x)*1%);width:4px;height:16px;margin-left:calc(var(--x)*-.05px);background:#C3D0E4}\n.$ .stop span{position:absolute;top:22px;left:0;transform:translateX(calc(var(--x)*-1%));font-size:14px;line-height:20px;white-space:nowrap;color:#C3D0E4}\n.$ .now{position:absolute;top:50px;left:calc(var(--p)*1%);width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#F5C542;animation:$-marker 1.1s cubic-bezier(.5,0,.1,1) .2s backwards}\n.$ .now b{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:16px;font-weight:600;animation:$-label .3s linear 1.1s backwards}\n@keyframes $-label{from{opacity:0}}\n@keyframes $-progress{from{width:0}}\n@keyframes $-marker{from{left:0}}",
+   "html": "<div class='plan' style='--p:{{p}}'><div class='rail'><i></i></div>{{stops}}<div class='now'><b>{{label}}</b></div></div>",
+   "sample": {
+    "p": "62.0",
+    "stops": "<div class='stop' style='--x:0'><span>Start</span></div><div class='stop' style='--x:34'><span>Delivery</span></div><div class='stop' style='--x:70'><span>Install</span></div><div class='stop' style='--x:100'><span>Complete</span></div>",
+    "label": "Today, day 62 of 100"
+   },
+   "dax_vars": {
+    "p": "_Position",
+    "stops": "_Stops",
+    "label": "_Label"
+   },
+   "dax": "VAR _Start = [Plan Start Date]                 // swap in your measures, each returns a date\nVAR _End = [Plan End Date]\nVAR _Days = INT(_End - _Start)\nVAR _Gone = MIN(MAX(INT(TODAY() - _Start), 0), _Days)   // TODAY() is UTC in the Service\nVAR _Position = FORMAT(DIVIDE(_Gone, _Days, 0) * 100, \"0.0\")\nVAR _Label = \"Today, day \" & _Gone & \" of \" & _Days\nVAR _Stops =\n    CONCATENATEX(\n        SUMMARIZE('Your Milestones', 'Your Milestones'[Milestone], 'Your Milestones'[Date]),\n        \"<div class='stop' style='--x:\" & FORMAT(DIVIDE(INT('Your Milestones'[Date] - _Start), _Days, 0) * 100, \"0.0\")\n            & \"'><span>\" & 'Your Milestones'[Milestone] & \"</span></div>\",\n        \"\",\n        'Your Milestones'[Date], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.4,
+   "min_size": "530 by 150 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "exit-swap",
+   "name": "Old value leaves, new one enters",
+   "group": 7,
+   "collection": "g7",
+   "lead": "Last week's number moves up and out as this week's takes its place, so both are seen.",
+   "facts": {
+    "In PowerPoint": "Exit: Float Out on the old number, then Entrance: Float In on the new one, With Previous.",
+    "In your report": "Both values are in the HTML. The old one ends invisible and hidden from screen readers.",
+    "Watch for": "The change line keeps the comparison on screen after the old number has gone."
+   },
+   "css": ".$ .set{text-align:center}\n.$ .swap{display:grid;font-size:72px;line-height:1.2;font-weight:600}\n.$ .swap>*{grid-area:1/1}\n.$ .old{opacity:0;color:#C3D0E4;animation:$-exit .35s ease-in .7s both}\n.$ .new{animation:$-enter .45s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .95s backwards}\n.$ .cap{display:grid;font-size:16px;color:#C3D0E4}\n.$ .cap>*{grid-area:1/1}\n.$ .cap .old{animation:$-exit .35s ease-in .7s both}\n@keyframes $-exit{from{opacity:1}to{opacity:0;transform:translateY(-20px) scale(.94)}}\n@keyframes $-enter{from{opacity:0;transform:translateY(20px) scale(.94)}}",
+   "html": "<div class='set'><div class='swap'><span class='old' aria-hidden='true'>{{old}}</span><span class='new'>{{now}}</span></div><div class='cap'><span class='old' aria-hidden='true'>Last week</span><span class='new'>This week, {{change}}</span></div></div>",
+   "sample": {
+    "old": "1,147",
+    "now": "1,284",
+    "change": "▲ 12%"
+   },
+   "dax_vars": {
+    "old": "_Old",
+    "now": "_New",
+    "change": "_Change"
+   },
+   "dax": "VAR _Now = [Your Current Measure] + 0          // swap in your measures\nVAR _Prior = [Your Prior Measure]\nVAR _Pct = DIVIDE(_Now - _Prior, _Prior)\nVAR _Old = IF(ISBLANK(_Prior), \"\", FORMAT(_Prior, \"#,##0\"))\nVAR _New = FORMAT(_Now, \"#,##0\")\nVAR _Change = IF(ISBLANK(_Pct), \"no prior comparison\", SWITCH(SIGN(_Pct), 1, \"▲ \", -1, \"▼ \", \"\") & FORMAT(ABS(_Pct), \"0%\"))",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.4,
+   "min_size": "240 by 160 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "fill-level",
+   "name": "Level fills to its value",
+   "group": 4,
+   "collection": "g4",
+   "lead": "The tank fills to its current level and turns red only if it passes the 80% line.",
+   "facts": {
+    "Use it for": "Capacity used by one unit, or the average for an area.",
+    "How it works": "The level scales up from the base. The red is a second step that runs only when the measure adds the over class.",
+    "Watch for": "Use the limit your team actually set. If it isn't 80%, change it in the first line."
+   },
+   "css": ".$ .set{display:flex;align-items:center;gap:104px}\n.$ .tank{position:relative;margin:0 0 0 4px;width:120px;height:200px;border:4px solid #8CC4F5;border-top:0;border-radius:0 0 8px 8px}\n.$ .level{position:absolute;inset:auto 0 0;height:calc(var(--p)*1%);background:#4C8DFF;transform-origin:bottom;animation:$-fill .8s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .15s backwards}\n.$ .over .level{background:#EF6A6A;animation:$-fill .8s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .15s backwards,$-warn .25s linear .6s backwards}\n.$ .limit{position:absolute;left:0;right:-22px;bottom:calc(var(--l)*1%);border-top:2px dashed #fff}\n.$ .limit span{position:absolute;left:100%;top:-11px;padding-left:8px;font-size:14px;line-height:20px;white-space:nowrap}\n.$ b{display:block;font-size:52px;line-height:1.1;font-weight:600}\n.$ small{font-size:14px;color:#C3D0E4}\n@keyframes $-fill{from{opacity:.25;transform:scaleY(0)}}\n@keyframes $-warn{from{background:#4C8DFF}}",
+   "html": "<div class='set'><div class='tank {{over}}' style='--p:{{p}};--l:{{l}}'><div class='level'></div><div class='limit'><span>{{lt}}</span></div></div><div><b>{{pt}}</b><small>Capacity used</small></div></div>",
+   "sample": {
+    "over": "over",
+    "p": "86.0",
+    "l": "80",
+    "lt": "80%",
+    "pt": "86%"
+   },
+   "dax_vars": {
+    "over": "_Over",
+    "p": "_Height",
+    "l": "_LimitPos",
+    "lt": "_LimitText",
+    "pt": "_Text"
+   },
+   "dax": "VAR _Limit = 0.8                              // your limit\nVAR _Used = MIN(MAX([Your Capacity Percent], 0), 1)   // swap in your measure, 0 to 1\nVAR _Over = IF(_Used >= _Limit, \"over\", \"\")\nVAR _Height = FORMAT(_Used * 100, \"0.0\")\nVAR _LimitPos = FORMAT(_Limit * 100, \"0\")\nVAR _LimitText = FORMAT(_Limit, \"0%\")\nVAR _Text = FORMAT(_Used, \"0%\")",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 0.9,
+   "min_size": "380 by 230 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "route-trace",
+   "name": "Route traces stop by stop",
+   "group": 4,
+   "collection": "g4",
+   "lead": "The line follows the visit order, and each stop lights up as the route reaches it.",
+   "facts": {
+    "Use it for": "Reviewing the order an area was visited in, or proposing a better one.",
+    "How it works": "The line moves at a steady pace and each stop waits for its turn.",
+    "Watch for": "Lines are straight, not walking paths, and the plot has no map behind it. Keep it to one area and about 12 stops."
+   },
+   "css": ".$ svg{width:480px;max-width:100%;overflow:visible}\n.$ .plan{fill:none;stroke:#274680;stroke-width:3;stroke-linejoin:round}\n.$ .path{fill:none;stroke:#F5C542;stroke-width:3;stroke-linejoin:round;stroke-dasharray:100;animation:$-travel 1.6s linear .2s backwards}\n.$ circle{fill:#4C8DFF;stroke:#0A1A3C;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:$-stop .3s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--d)*1.6s + .2s) backwards}\n.$ text{fill:#fff;font-size:14px;font-weight:600;text-anchor:middle;pointer-events:none}\n@keyframes $-travel{from{stroke-dashoffset:100;stroke-width:1}}\n@keyframes $-stop{from{fill:#274680;transform:scale(.5)}}",
+   "html": "<svg viewBox='0 0 440 230'><polyline class='plan' points='{{pts}}'/><polyline class='path' points='{{pts}}' pathLength='100'/>{{stops}}</svg>",
+   "sample": {
+    "pts": "40,180 110,120 70,46 176,38 214,116 176,190 286,196 330,120 288,42 400,62",
+    "stops": "<circle style='--d:0.00' cx='40' cy='180' r='15'/><text x='40' y='185'>1</text><circle style='--d:0.11' cx='110' cy='120' r='15'/><text x='110' y='125'>2</text><circle style='--d:0.21' cx='70' cy='46' r='15'/><text x='70' y='51'>3</text><circle style='--d:0.33' cx='176' cy='38' r='15'/><text x='176' y='43'>4</text><circle style='--d:0.43' cx='214' cy='116' r='15'/><text x='214' y='121'>5</text><circle style='--d:0.53' cx='176' cy='190' r='15'/><text x='176' y='195'>6</text><circle style='--d:0.66' cx='286' cy='196' r='15'/><text x='286' y='201'>7</text><circle style='--d:0.76' cx='330' cy='120' r='15'/><text x='330' y='125'>8</text><circle style='--d:0.87' cx='288' cy='42' r='15'/><text x='288' y='47'>9</text><circle style='--d:1.00' cx='400' cy='62' r='15'/><text x='400' y='67'>10</text>"
+   },
+   "dax_vars": {
+    "pts": "_Points",
+    "stops": "_Stops"
+   },
+   "dax": "VAR _S =\n    ADDCOLUMNS(\n        SUMMARIZE('Your Stops', 'Your Stops'[Stop Order], 'Your Stops'[Latitude], 'Your Stops'[Longitude]),   // swap in your table, one row per stop, order 1 to N\n        \"@lon\", 'Your Stops'[Longitude] * COS(RADIANS(AVERAGE('Your Stops'[Latitude])))\n    )\nVAR _MinX = MINX(_S, [@lon])\nVAR _MaxY = MAXX(_S, 'Your Stops'[Latitude])\nVAR _W = MAXX(_S, [@lon]) - _MinX\nVAR _H = _MaxY - MINX(_S, 'Your Stops'[Latitude])\nVAR _K = MIN(DIVIDE(380, _W, 1000000), DIVIDE(170, _H, 1000000))   // one scale both ways keeps the shape true\nVAR _P =\n    ADDCOLUMNS(\n        _S,\n        \"@x\", 220 + ([@lon] - _MinX - _W / 2) * _K,\n        \"@y\", 115 + (_MaxY - 'Your Stops'[Latitude] - _H / 2) * _K\n    )\nVAR _L =\n    ADDCOLUMNS(\n        _P,\n        \"@leg\",\n            VAR _o = 'Your Stops'[Stop Order]\n            VAR _x = [@x]\n            VAR _y = [@y]\n            VAR _Prev = FILTER(_P, 'Your Stops'[Stop Order] = _o - 1)\n            RETURN IF(ISEMPTY(_Prev), 0, SQRT((_x - MAXX(_Prev, [@x])) ^ 2 + (_y - MAXX(_Prev, [@y])) ^ 2))\n    )\nVAR _Length = SUMX(_L, [@leg])\nVAR _Points = CONCATENATEX(_L, FORMAT([@x], \"0.0\") & \",\" & FORMAT([@y], \"0.0\"), \" \", 'Your Stops'[Stop Order], ASC)\nVAR _Stops =\n    CONCATENATEX(\n        _L,\n        VAR _o = 'Your Stops'[Stop Order]\n        VAR _Done = SUMX(FILTER(_L, 'Your Stops'[Stop Order] <= _o), [@leg])\n        RETURN\n            \"<circle style='--d:\" & FORMAT(DIVIDE(_Done, _Length, 0), \"0.00\") & \"' cx='\" & FORMAT([@x], \"0.0\") & \"' cy='\"\n                & FORMAT([@y], \"0.0\") & \"' r='15'/><text x='\" & FORMAT([@x], \"0.0\") & \"' y='\" & FORMAT([@y] + 5, \"0.0\") & \"'>\" & _o & \"</text>\",\n        \"\",\n        'Your Stops'[Stop Order], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 2.1,
+   "min_size": "510 by 290 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "dots-count",
+   "name": "Percent as 100 dots",
+   "group": 4,
+   "collection": "g4",
+   "lead": "One hundred dots appear, then the share that needs attention turns red.",
+   "facts": {
+    "Use it for": "Showing leadership a small percentage they can picture, such as units needing service.",
+    "How it works": "The grid appears at once. The red dots change one after another so the eye counts them.",
+    "Watch for": "One dot is one percent, not one unit. Say so in the label, as it does here."
+   },
+   "css": ".$ .set{display:flex;align-items:center;justify-content:center;gap:40px}\n.$ .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:214px;flex:none}\n.$ .dots i{aspect-ratio:1;border-radius:50%;background:#345596}\n.$ .dots .hit{background:#EF6A6A;animation:$-hit .25s linear calc(var(--i)*40ms + .35s) backwards}\n.$ b{display:block;font-size:52px;line-height:1.1;font-weight:600}\n.$ span{display:block;font-size:15px;color:#C3D0E4}\n.$ span+span{margin-top:8px;font-size:13px}\n@keyframes $-hit{from{background:#345596}}",
+   "html": "<div class='set'><div class='dots'>{{dots}}</div><div><b>{{pct}}</b><span>of units need service</span><span>1 dot is 1%</span></div></div>",
+   "sample": {
+    "dots": "<i class='hit' style='--i:0'></i><i class='hit' style='--i:1'></i><i class='hit' style='--i:2'></i><i class='hit' style='--i:3'></i><i class='hit' style='--i:4'></i><i class='hit' style='--i:5'></i><i class='hit' style='--i:6'></i><i class='hit' style='--i:7'></i><i class='hit' style='--i:8'></i><i class='hit' style='--i:9'></i><i class='hit' style='--i:10'></i><i class='hit' style='--i:11'></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>",
+    "pct": "12%"
+   },
+   "dax_vars": {
+    "dots": "_Dots",
+    "pct": "_Text"
+   },
+   "dax": "VAR _Share = DIVIDE([Units Needing Service], [Units in Service], 0)   // swap in your measures\nVAR _Hits = ROUND(_Share * 100, 0)\nVAR _Dots =\n    CONCATENATEX(\n        GENERATESERIES(1, 100),\n        IF([Value] <= _Hits, \"<i class='hit' style='--i:\" & ([Value] - 1) & \"'></i>\", \"<i></i>\"),\n        \"\",\n        [Value], ASC\n    )\nVAR _Text = FORMAT(_Share, \"0%\")",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1,
+   "min_size": "430 by 250 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "digit-roll",
+   "name": "Number rolls to its value",
+   "group": 4,
+   "collection": "g4",
+   "lead": "Each digit rolls into place, with separators, at any size of number.",
+   "facts": {
+    "Use it for": "Headline KPIs. It replaces Count-up where the certified visual is required.",
+    "How it works": "Every digit is a column of 0 to 9 that slides to the right row. It uses only plain keyframes.",
+    "Watch for": "It rolls from zero on every redraw. Keep it to one or two numbers per page."
+   },
+   "css": ".$ .roll{display:flex;font-size:72px;line-height:1.2;font-weight:600}\n.$ .d{height:1.2em;overflow:hidden}\n.$ .d i{display:block;font-style:normal;transform:translateY(calc(var(--d)*-10%));animation:$-roll .8s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*50ms) backwards}\n.$ .d i::before{content:'0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9';white-space:pre;display:block}\n.$ small{display:block;font-size:16px;color:#C3D0E4}\n@keyframes $-roll{from{transform:none}}",
+   "html": "<div><div class='roll' role='img' aria-label='{{text}}'>{{digits}}</div><small>Requests, 7 days</small></div>",
+   "sample": {
+    "text": "1,284",
+    "digits": "<span class='d'><i style='--d:1;--i:0'></i></span><span>,</span><span class='d'><i style='--d:2;--i:2'></i></span><span class='d'><i style='--d:8;--i:3'></i></span><span class='d'><i style='--d:4;--i:4'></i></span>"
+   },
+   "dax_vars": {
+    "text": "_Text",
+    "digits": "_Digits"
+   },
+   "dax": "VAR _Text = FORMAT([Your Requests Measure] + 0, \"#,##0\")   // swap in your measure\nVAR _Digits =\n    CONCATENATEX(\n        GENERATESERIES(1, LEN(_Text)),\n        VAR _c = MID(_Text, [Value], 1)\n        RETURN\n            IF(\n                CONTAINSSTRING(\"0123456789\", _c),\n                \"<span class='d'><i style='--d:\" & _c & \";--i:\" & ([Value] - 1) & \"'></i></span>\",\n                \"<span>\" & _c & \"</span>\"\n            ),\n        \"\",\n        [Value], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1,
+   "min_size": "240 by 140 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "exec-card",
+   "name": "What, why, what next",
+   "group": 4,
+   "collection": "g4",
+   "lead": "The result, its cause and the next step appear in the order an executive reads them.",
+   "facts": {
+    "Use it for": "The top of a summary page.",
+    "How it works": "Three lines slide in 300 ms apart. Every number comes from a measure.",
+    "Watch for": "Write the next step yourself or tie it to a rule. A generated recommendation nobody owns is worse than none."
+   },
+   "css": ".$ .card{width:480px;max-width:100%}\n.$ .card>*{animation:$-line .4s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n.$ h4{margin:0;font-size:30px;line-height:1.25;font-weight:600}\n.$ p{margin:12px 0 0;font-size:18px;line-height:1.4;color:#C3D0E4;animation-delay:.3s!important}\n.$ .next{margin-top:16px;padding-top:14px;border-top:1px solid #345596;color:#fff;animation-delay:.6s!important}\n@keyframes $-line{from{opacity:0;transform:translateX(-14px)}}",
+   "html": "<div class='card'><h4>{{what}}</h4><p>{{why}}</p><p class='next'>{{next}}</p></div>",
+   "sample": {
+    "what": "1,284 requests, up 12% from last week",
+    "why": "Area A added the most: 90 more than last week.",
+    "next": "Next: review evening coverage in Area A."
+   },
+   "dax_vars": {
+    "what": "_What",
+    "why": "_Why",
+    "next": "_Next"
+   },
+   "dax": "VAR _Now = [Your Current Measure] + 0          // swap in your measures\nVAR _Prior = [Your Prior Measure]\nVAR _Change = DIVIDE(_Now - _Prior, _Prior)\nVAR _What =\n    FORMAT(_Now, \"#,##0\") & \" requests, \"\n        & IF(\n            ISBLANK(_Change),\n            \"no prior comparison\",\n            SWITCH(SIGN(_Change), 1, \"up \" & FORMAT(_Change, \"0%\"), -1, \"down \" & FORMAT(-_Change, \"0%\"), \"level\") & \" from last week\"\n        )\nVAR _Areas = ADDCOLUMNS(VALUES('Your Table'[Area]), \"@d\", [Your Current Measure] - [Your Prior Measure])\nVAR _TopChange = MAXX(_Areas, [@d])\nVAR _TopArea = MINX(FILTER(_Areas, [@d] = _TopChange), 'Your Table'[Area])\nVAR _Why =\n    IF(\n        _TopChange > 0,\n        _TopArea & \" added the most: \" & FORMAT(_TopChange, \"#,##0\") & \" more than last week.\",\n        \"No area received more than last week.\"\n    )\nVAR _Next = \"Next: \" & [Your Next Step Text]",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1,
+   "min_size": "510 by 200 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "threshold-cross",
+   "name": "Line crosses the limit",
+   "group": 5,
+   "collection": "g5",
+   "lead": "The line turns red at the moment it passes the limit, so you see when the problem started.",
+   "facts": {
+    "Use it for": "Capacity or requests per day against an agreed limit.",
+    "How it works": "Two identical lines draw together. The red one is clipped so it shows only above the limit.",
+    "Watch for": "Leave the limit out if nobody has agreed one. An invented threshold reads as policy."
+   },
+   "css": ".$ svg{width:480px;max-width:100%;overflow:visible}\n.$ .base{stroke:#345596}\n.$ .limit{stroke:#fff;stroke-width:1.5;stroke-dasharray:6 6;animation:$-limit .3s linear backwards}\n.$ text{fill:#C3D0E4;font-size:14px}\n.$ polyline{fill:none;stroke:#8CC4F5;stroke-width:3;stroke-linejoin:round;stroke-dasharray:100;animation:$-draw 1.1s cubic-bezier(.5,0,.1,1) .25s backwards}\n.$ .hot{stroke:#EF6A6A;stroke-width:4}\n@keyframes $-limit{from{opacity:0}}\n@keyframes $-draw{from{stroke-dashoffset:100;stroke-width:1}}",
+   "html": "<svg viewBox='0 0 420 190'><defs><clipPath id='wm-above'><rect x='0' y='0' width='420' height='{{y}}'/></clipPath></defs><line class='base' x1='20' y1='170' x2='400' y2='170'/><line class='limit' x1='20' y1='{{y}}' x2='400' y2='{{y}}'/><text x='20' y='{{ty}}'>Limit {{limit}}</text><polyline points='{{pts}}' pathLength='100'/><g clip-path='url(#wm-above)'><polyline class='hot' points='{{pts}}' pathLength='100'/></g></svg>",
+   "sample": {
+    "y": "82.0",
+    "ty": "72.0",
+    "limit": "400",
+    "pts": "20,132 52,126 83,130 115,116 147,120 178,104 210,108 242,92 273,74 305,58 337,64 368,46 400,40"
+   },
+   "dax_vars": {
+    "y": "_LimitY",
+    "ty": "_LabelY",
+    "limit": "_LimitText",
+    "pts": "_Points"
+   },
+   "dax": "VAR _Limit = [Your Limit Measure]             // swap in your measures\nVAR _End = MAX('Calendar'[Date])             // use your last complete day\nVAR _Days =\n    ADDCOLUMNS(\n        DATESINPERIOD('Calendar'[Date], _End, -30, DAY),\n        \"@v\", [Your Daily Measure] + 0\n    )\nVAR _Start = MINX(_Days, 'Calendar'[Date])\nVAR _Span = INT(MAXX(_Days, 'Calendar'[Date]) - _Start)\nVAR _Max = MAX(MAXX(_Days, [@v]), _Limit)\nVAR _Points =\n    CONCATENATEX(\n        _Days,\n        FORMAT(20 + DIVIDE(INT('Calendar'[Date] - _Start), _Span, 0) * 380, \"0.0\") & \",\"\n            & FORMAT(170 - DIVIDE([@v], _Max, 0) * 140, \"0.0\"),\n        \" \",\n        'Calendar'[Date], ASC\n    )\nVAR _LimitPos = 170 - DIVIDE(_Limit, _Max, 0) * 140\nVAR _LimitY = FORMAT(_LimitPos, \"0.0\")\nVAR _LabelY = FORMAT(_LimitPos - 10, \"0.0\")\nVAR _LimitText = FORMAT(_Limit, \"#,##0\")",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.4,
+   "min_size": "510 by 260 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "heat-grid",
+   "name": "Week fills hour by hour",
+   "group": 5,
+   "collection": "g5",
+   "lead": "The grid fills from morning to night, then the busiest hour of the week gets an outline.",
+   "facts": {
+    "Use it for": "Planning shifts: which hours need people on which days.",
+    "How it works": "Every cell waits 40 ms per hour from the start of the day. Darker means fewer requests.",
+    "Watch for": "It is 84 cells of HTML. Test how long it takes to respond to a slicer."
+   },
+   "css": ".$ .grid{display:grid;grid-template-columns:40px repeat(12,1fr);gap:3px;width:500px;max-width:100%;font-size:13px;line-height:26px;color:#C3D0E4}\n.$ .grid i{background:color-mix(in srgb,#4C8DFF calc(var(--v)*1%),#132A5A);animation:$-hour .3s linear calc(var(--h)*40ms) backwards}\n.$ .grid .peak{outline:3px solid #F5C542;outline-offset:-1px;animation:$-hour .3s linear calc(var(--h)*40ms) backwards,$-peak .3s linear .9s backwards}\n.$ .axis{display:flex;justify-content:space-between;margin:6px 0 0 43px;font-size:13px;color:#C3D0E4}\n@keyframes $-hour{from{opacity:0}}\n@keyframes $-peak{from{outline-color:#F5C54200}}",
+   "html": "<div><div class='grid'>{{cells}}</div><div class='axis'><span>8 AM</span><span>7 PM</span></div></div>",
+   "sample": {
+    "cells": "<span>Mon</span><i class='' style='--h:0;--v:6'></i><i class='' style='--h:1;--v:18'></i><i class='' style='--h:2;--v:24'></i><i class='' style='--h:3;--v:31'></i><i class='' style='--h:4;--v:37'></i><i class='' style='--h:5;--v:48'></i><i class='' style='--h:6;--v:44'></i><i class='' style='--h:7;--v:36'></i><i class='' style='--h:8;--v:25'></i><i class='' style='--h:9;--v:14'></i><i class='' style='--h:10;--v:15'></i><i class='' style='--h:11;--v:9'></i><span>Tue</span><i class='' style='--h:0;--v:12'></i><i class='' style='--h:1;--v:16'></i><i class='' style='--h:2;--v:24'></i><i class='' style='--h:3;--v:41'></i><i class='' style='--h:4;--v:48'></i><i class='' style='--h:5;--v:51'></i><i class='' style='--h:6;--v:47'></i><i class='' style='--h:7;--v:37'></i><i class='' style='--h:8;--v:34'></i><i class='' style='--h:9;--v:22'></i><i class='' style='--h:10;--v:12'></i><i class='' style='--h:11;--v:6'></i><span>Wed</span><i class='' style='--h:0;--v:9'></i><i class='' style='--h:1;--v:23'></i><i class='' style='--h:2;--v:32'></i><i class='' style='--h:3;--v:42'></i><i class='' style='--h:4;--v:51'></i><i class='' style='--h:5;--v:54'></i><i class='' style='--h:6;--v:59'></i><i class='' style='--h:7;--v:48'></i><i class='' style='--h:8;--v:34'></i><i class='' style='--h:9;--v:20'></i><i class='' style='--h:10;--v:18'></i><i class='' style='--h:11;--v:11'></i><span>Thu</span><i class='' style='--h:0;--v:15'></i><i class='' style='--h:1;--v:21'></i><i class='' style='--h:2;--v:31'></i><i class='' style='--h:3;--v:43'></i><i class='' style='--h:4;--v:62'></i><i class='' style='--h:5;--v:66'></i><i class='' style='--h:6;--v:61'></i><i class='' style='--h:7;--v:49'></i><i class='' style='--h:8;--v:43'></i><i class='' style='--h:9;--v:28'></i><i class='' style='--h:10;--v:16'></i><i class='' style='--h:11;--v:8'></i><span>Fri</span><i class='' style='--h:0;--v:12'></i><i class='' style='--h:1;--v:19'></i><i class='' style='--h:2;--v:40'></i><i class='' style='--h:3;--v:53'></i><i class='' style='--h:4;--v:64'></i><i class='' style='--h:5;--v:69'></i><i class='' style='--h:6;--v:73'></i><i class='' style='--h:7;--v:60'></i><i class='' style='--h:8;--v:43'></i><i class='' style='--h:9;--v:26'></i><i class='' style='--h:10;--v:13'></i><i class='' style='--h:11;--v:13'></i><span>Sat</span><i class='' style='--h:0;--v:18'></i><i class='' style='--h:1;--v:26'></i><i class='' style='--h:2;--v:39'></i><i class='' style='--h:3;--v:54'></i><i class='' style='--h:4;--v:76'></i><i class='peak' style='--h:5;--v:100'></i><i class='' style='--h:6;--v:76'></i><i class='' style='--h:7;--v:62'></i><i class='' style='--h:8;--v:43'></i><i class='' style='--h:9;--v:34'></i><i class='' style='--h:10;--v:19'></i><i class='' style='--h:11;--v:10'></i><span>Sun</span><i class='' style='--h:0;--v:15'></i><i class='' style='--h:1;--v:24'></i><i class='' style='--h:2;--v:47'></i><i class='' style='--h:3;--v:64'></i><i class='' style='--h:4;--v:78'></i><i class='' style='--h:5;--v:84'></i><i class='' style='--h:6;--v:78'></i><i class='' style='--h:7;--v:72'></i><i class='' style='--h:8;--v:52'></i><i class='' style='--h:9;--v:32'></i><i class='' style='--h:10;--v:17'></i><i class='' style='--h:11;--v:15'></i>"
+   },
+   "dax_vars": {
+    "cells": "_Cells"
+   },
+   "dax": "VAR _FirstHour = 8\nVAR _Grid =\n    ADDCOLUMNS(\n        CROSSJOIN(\n            SUMMARIZE('Calendar', 'Calendar'[Weekday Number], 'Calendar'[Weekday Short]),   // swap in your columns\n            FILTER(VALUES('Your Hour Table'[Hour]), 'Your Hour Table'[Hour] >= _FirstHour && 'Your Hour Table'[Hour] < _FirstHour + 12)\n        ),\n        \"@v\", [Your Requests Measure] + 0\n    )\nVAR _Max = MAXX(_Grid, [@v])\nVAR _Cells =\n    CONCATENATEX(\n        _Grid,\n        IF('Your Hour Table'[Hour] = _FirstHour, \"<span>\" & 'Calendar'[Weekday Short] & \"</span>\", \"\")\n            & \"<i class='\" & IF([@v] = _Max && _Max > 0, \"peak\", \"\") & \"' style='--h:\" & ('Your Hour Table'[Hour] - _FirstHour)\n            & \";--v:\" & FORMAT(DIVIDE([@v], _Max, 0) * 100, \"0\") & \"'></i>\",\n        \"\",\n        'Calendar'[Weekday Number], ASC,\n        'Your Hour Table'[Hour], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.2,
+   "min_size": "530 by 260 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "forecast-range",
+   "name": "Forecast opens into a range",
+   "group": 5,
+   "collection": "g5",
+   "lead": "The actual line draws first, then the forecast continues it and its likely range widens.",
+   "facts": {
+    "Use it for": "The forecasting page, for the next two weeks of requests.",
+    "How it works": "The actual line uses a dash offset. The forecast and its range are uncovered from left to right.",
+    "Watch for": "Label the range with its real confidence level. A line without a range looks more certain than it is."
+   },
+   "css": ".$ svg{width:480px;max-width:100%;overflow:visible}\n.$ .base,.$ .today{stroke:#345596}\n.$ .actual{fill:none;stroke:#8CC4F5;stroke-width:3;stroke-linejoin:round;stroke-dasharray:100;animation:$-actual .8s cubic-bezier(.5,0,.1,1) .1s backwards}\n.$ .ahead{animation:$-forecast .7s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .95s backwards}\n.$ .ahead polygon{fill:#4C8DFF55}\n.$ .ahead polyline{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:7 6}\n.$ text{fill:#C3D0E4;font-size:14px}\n@keyframes $-actual{from{stroke-dashoffset:100;stroke-width:1}}\n@keyframes $-forecast{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}",
+   "html": "<svg viewBox='0 0 420 200'><line class='base' x1='20' y1='170' x2='400' y2='170'/><line class='today' x1='{{x}}' y1='10' x2='{{x}}' y2='170'/><polyline class='actual' points='{{act}}' pathLength='100'/><g class='ahead'><polygon points='{{band}}'/><polyline points='{{fc}}'/></g><text x='20' y='192'>Actual</text><text x='400' y='192' text-anchor='end'>Forecast</text></svg>",
+   "sample": {
+    "x": "260.0",
+    "act": "20,124 47,112 74,118 101,102 128,108 155,92 182,98 209,82 236,88 260,74",
+    "band": "260,74 288,60 316,48 344,38 372,28 400,18 400,104 372,102 344,100 316,96 288,90 260,74",
+    "fc": "260,74 288,75 316,72 344,69 372,65 400,61"
+   },
+   "dax_vars": {
+    "x": "_TodayX",
+    "act": "_Actual",
+    "band": "_Band",
+    "fc": "_Forecast"
+   },
+   "dax": "VAR _Today = [Last Complete Day]              // swap in your measures, this one returns a date\nVAR _Back = 30\nVAR _Ahead = 14\nVAR _All = FILTER(ALL('Calendar'[Date]), 'Calendar'[Date] > _Today - _Back && 'Calendar'[Date] <= _Today + _Ahead)\nVAR _D =\n    ADDCOLUMNS(\n        _All,\n        \"@x\", 20 + DIVIDE(INT('Calendar'[Date] - (_Today - _Back + 1)), _Back + _Ahead - 1) * 380,\n        \"@a\", [Your Daily Measure] + 0,\n        \"@f\", [Your Forecast Measure],\n        \"@hi\", [Your Forecast High],\n        \"@lo\", [Your Forecast Low]\n    )\nVAR _Past = FILTER(_D, 'Calendar'[Date] <= _Today)\nVAR _Next = FILTER(_D, 'Calendar'[Date] > _Today)\nVAR _Max = MAX(MAXX(_Past, [@a]), MAXX(_Next, [@hi]))\nVAR _TodayX = FORMAT(MAXX(_Past, [@x]), \"0.0\")\nVAR _Join = _TodayX & \",\" & FORMAT(170 - DIVIDE(MAXX(FILTER(_Past, 'Calendar'[Date] = _Today), [@a]), _Max, 0) * 150, \"0.0\")\nVAR _Actual = CONCATENATEX(_Past, FORMAT([@x], \"0.0\") & \",\" & FORMAT(170 - DIVIDE([@a], _Max, 0) * 150, \"0.0\"), \" \", 'Calendar'[Date], ASC)\nVAR _Forecast = _Join & \" \" & CONCATENATEX(_Next, FORMAT([@x], \"0.0\") & \",\" & FORMAT(170 - DIVIDE([@f], _Max, 0) * 150, \"0.0\"), \" \", 'Calendar'[Date], ASC)\nVAR _High = CONCATENATEX(_Next, FORMAT([@x], \"0.0\") & \",\" & FORMAT(170 - DIVIDE([@hi], _Max, 0) * 150, \"0.0\"), \" \", 'Calendar'[Date], ASC)\nVAR _Low = CONCATENATEX(_Next, FORMAT([@x], \"0.0\") & \",\" & FORMAT(170 - DIVIDE([@lo], _Max, 0) * 150, \"0.0\"), \" \", 'Calendar'[Date], DESC)\nVAR _Band = _Join & \" \" & _High & \" \" & _Low",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.6,
+   "min_size": "510 by 270 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "day-strip",
+   "name": "Days over the limit",
+   "group": 5,
+   "collection": "g5",
+   "lead": "Four weeks appear day by day, and the days that broke the limit stay red.",
+   "facts": {
+    "Use it for": "Showing whether a problem is a one-off or a pattern.",
+    "How it works": "One cell per day, revealed 20 ms apart. The count beside it says the same thing in words.",
+    "Watch for": "Days with no data show as an outline, not as a good day."
+   },
+   "css": ".$ .set{width:500px;max-width:100%}\n.$ .set b{font-size:36px;font-weight:600}\n.$ .set span{font-size:16px;color:#C3D0E4}\n.$ .days{display:grid;grid-template-columns:repeat(28,1fr);gap:3px;margin:14px 0 8px}\n.$ .days i{height:72px;background:#345596;animation:$-day .25s linear calc(var(--i)*20ms) backwards}\n.$ .days .over{background:#EF6A6A}\n.$ .days .none{background:none;border:1px dashed #5F86C9}\n.$ .axis{display:flex;justify-content:space-between}\n.$ .axis span{font-size:13px}\n@keyframes $-day{from{opacity:0}}",
+   "html": "<div class='set'><b>{{count}}</b> <span>of {{n}} days over the limit</span><div class='days'>{{cells}}</div><div class='axis'><span>{{from}}</span><span>{{to}}</span></div></div>",
+   "sample": {
+    "count": "6",
+    "n": "27",
+    "cells": "<i class='' style='--i:0'></i><i class='' style='--i:1'></i><i class='' style='--i:2'></i><i class='' style='--i:3'></i><i class='' style='--i:4'></i><i class='over' style='--i:5'></i><i class='' style='--i:6'></i><i class='' style='--i:7'></i><i class='' style='--i:8'></i><i class='none' style='--i:9'></i><i class='' style='--i:10'></i><i class='' style='--i:11'></i><i class='over' style='--i:12'></i><i class='over' style='--i:13'></i><i class='' style='--i:14'></i><i class='' style='--i:15'></i><i class='' style='--i:16'></i><i class='' style='--i:17'></i><i class='' style='--i:18'></i><i class='over' style='--i:19'></i><i class='over' style='--i:20'></i><i class='' style='--i:21'></i><i class='' style='--i:22'></i><i class='' style='--i:23'></i><i class='' style='--i:24'></i><i class='' style='--i:25'></i><i class='over' style='--i:26'></i><i class='' style='--i:27'></i>",
+    "from": "Nov 24",
+    "to": "Dec 21"
+   },
+   "dax_vars": {
+    "count": "_Count",
+    "n": "_N",
+    "cells": "_Cells",
+    "from": "_From",
+    "to": "_To"
+   },
+   "dax": "VAR _Limit = [Your Limit Measure]             // swap in your measures\nVAR _End = MAX('Calendar'[Date])             // use your last complete day\nVAR _Start = _End - 27\nVAR _Days = ADDCOLUMNS(DATESBETWEEN('Calendar'[Date], _Start, _End), \"@v\", [Your Daily Measure])\nVAR _N = COUNTROWS(FILTER(_Days, NOT ISBLANK([@v]))) + 0\nVAR _Count = COUNTROWS(FILTER(_Days, NOT ISBLANK([@v]) && [@v] > _Limit)) + 0\nVAR _Cells =\n    CONCATENATEX(\n        _Days,\n        \"<i class='\" & IF(ISBLANK([@v]), \"none\", IF([@v] > _Limit, \"over\", \"\"))\n            & \"' style='--i:\" & INT('Calendar'[Date] - _Start) & \"'></i>\",\n        \"\",\n        'Calendar'[Date], ASC\n    )\nVAR _From = FORMAT(_Start, \"mmm d\")\nVAR _To = FORMAT(_End, \"mmm d\")",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 0.8,
+   "min_size": "530 by 200 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "small-multiples",
+   "name": "Same scale, side by side",
+   "group": 5,
+   "collection": "g5",
+   "lead": "Four areas draw their day together on one shared scale, so the shapes can be compared.",
+   "facts": {
+    "Use it for": "Comparing hourly demand across sites or areas.",
+    "How it works": "Every line shares one maximum and one clock.",
+    "Watch for": "Never give each chart its own scale. A quiet area would look as busy as a loud one."
+   },
+   "css": ".$ .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;width:520px;max-width:100%}\n.$ .grid>div{font-size:15px}\n.$ .grid span{float:right;color:#C3D0E4}\n.$ svg{display:block;width:100%;margin-top:6px}\n.$ .base{stroke:#345596}\n.$ polyline{fill:none;stroke:#8CC4F5;stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:100;animation:$-draw 1s cubic-bezier(.5,0,.1,1) .1s backwards}\n@keyframes $-draw{from{stroke-dashoffset:100;stroke-width:1}}",
+   "html": "<div class='grid'>{{charts}}</div>",
+   "sample": {
+    "charts": "<div>Area A<span>Peak 96</span><svg viewBox='0 0 240 84'><line class='base' x1='0' y1='82' x2='240' y2='82'/><polyline points='0,74.2 20,64.3 40,48.5 60,29.2 80,12.6 100,6.0 120,12.6 140,29.2 160,48.5 180,64.3 200,74.2 220,79.1 240,81.1' pathLength='100'/></svg></div><div>Area B<span>Peak 58</span><svg viewBox='0 0 240 84'><line class='base' x1='0' y1='82' x2='240' y2='82'/><polyline points='0,81.5 20,80.3 40,77.3 60,71.3 80,61.7 100,50.1 120,40.1 140,36.1 160,40.1 180,50.1 200,61.7 220,71.3 240,77.3' pathLength='100'/></svg></div><div>Area C<span>Peak 74</span><svg viewBox='0 0 240 84'><line class='base' x1='0' y1='82' x2='240' y2='82'/><polyline points='0,68.3 20,56.2 40,41.3 60,28.5 80,23.4 100,28.5 120,41.3 140,56.2 160,68.3 180,76.0 200,79.8 220,81.3 240,81.8' pathLength='100'/></svg></div><div>Area D<span>Peak 30</span><svg viewBox='0 0 240 84'><line class='base' x1='0' y1='82' x2='240' y2='82'/><polyline points='0,81.1 20,79.6 40,76.5 60,71.5 80,65.5 100,60.3 120,58.3 140,60.3 160,65.5 180,71.5 200,76.5 220,79.6 240,81.1' pathLength='100'/></svg></div>"
+   },
+   "dax_vars": {
+    "charts": "_Charts"
+   },
+   "dax": "VAR _FirstHour = 8                             // 8 AM to 8 PM\nVAR _Areas = TOPN(4, VALUES('Your Table'[Area]), [Your Requests Measure], DESC, 'Your Table'[Area], ASC)   // swap in your names\nVAR _Hours = FILTER(ALL('Your Hour Table'[Hour]), 'Your Hour Table'[Hour] >= _FirstHour && 'Your Hour Table'[Hour] <= _FirstHour + 12)\nVAR _All = ADDCOLUMNS(CROSSJOIN(_Areas, _Hours), \"@v\", [Your Requests Measure] + 0)\nVAR _Max = MAXX(_All, [@v])\nVAR _Charts =\n    CONCATENATEX(\n        _Areas,\n        VAR _Area = 'Your Table'[Area]\n        VAR _Set = FILTER(_All, 'Your Table'[Area] = _Area)\n        RETURN\n            \"<div>\" & _Area & \"<span>Peak \" & FORMAT(MAXX(_Set, [@v]), \"#,##0\")\n                & \"</span><svg viewBox='0 0 240 84'><line class='base' x1='0' y1='82' x2='240' y2='82'/><polyline points='\"\n                & CONCATENATEX(\n                    _Set,\n                    (('Your Hour Table'[Hour] - _FirstHour) * 20) & \",\" & FORMAT(82 - DIVIDE([@v], _Max, 0) * 76, \"0.0\"),\n                    \" \",\n                    'Your Hour Table'[Hour], ASC\n                )\n                & \"' pathLength='100'/></svg></div>\",\n        \"\",\n        'Your Table'[Area], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.1,
+   "min_size": "550 by 280 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "wait-spread",
+   "name": "How long requests wait",
+   "group": 5,
+   "collection": "g5",
+   "lead": "The bars show the spread of waiting times, then the longest waits turn red.",
+   "facts": {
+    "Use it for": "Response time, when an average hides the slow requests.",
+    "How it works": "Bars rise together. The bands past your limit change color a moment later.",
+    "Watch for": "Keep the bands the same width, or say that they aren't."
+   },
+   "css": ".$ .plot{display:flex;align-items:flex-end;gap:4px;width:500px;max-width:100%}\n.$ .plot>div{flex:1;text-align:center;font-size:14px;color:#C3D0E4}\n.$ .plot b{color:#fff;font-weight:600}\n.$ .plot i{display:block;height:calc(var(--h)*1.8px);margin:4px 0 6px;background:#4C8DFF;transform-origin:bottom;animation:$-rise .6s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n.$ .plot .late i{background:#EF6A6A;animation:$-rise .6s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards,$-late .3s linear .7s backwards}\n.$ p{margin:8px 0 0;text-align:center;font-size:14px;color:#C3D0E4}\n@keyframes $-rise{from{opacity:.25;transform:scaleY(0)}}\n@keyframes $-late{from{background:#4C8DFF}}",
+   "html": "<div><div class='plot'>{{bars}}</div><p>Hours until closed</p></div>",
+   "sample": {
+    "bars": "<div class=''><b>9%</b><i style='--h:32.1'></i>0-4</div><div class=''><b>22%</b><i style='--h:78.6'></i>4-8</div><div class=''><b>28%</b><i style='--h:100.0'></i>8-12</div><div class=''><b>19%</b><i style='--h:67.9'></i>12-16</div><div class=''><b>11%</b><i style='--h:39.3'></i>16-20</div><div class=''><b>6%</b><i style='--h:21.4'></i>20-24</div><div class='late'><b>5%</b><i style='--h:17.9'></i>24+</div>"
+   },
+   "dax_vars": {
+    "bars": "_Bars"
+   },
+   "dax": "VAR _LateFrom = 24                             // hours, your limit\nVAR _B =\n    ADDCOLUMNS(\n        SUMMARIZE('Your Bands', 'Your Bands'[Band], 'Your Bands'[From Hour]),   // swap in a small table of bands\n        \"@v\", [Your Interval Count] + 0\n    )\nVAR _Total = SUMX(_B, [@v])\nVAR _Max = MAXX(_B, [@v])\nVAR _Bars =\n    CONCATENATEX(\n        _B,\n        \"<div class='\" & IF('Your Bands'[From Hour] >= _LateFrom, \"late\", \"\") & \"'><b>\" & FORMAT(DIVIDE([@v], _Total, 0), \"0%\")\n            & \"</b><i style='--h:\" & FORMAT(DIVIDE([@v], _Max, 0) * 100, \"0.0\") & \"'></i>\" & 'Your Bands'[Band] & \"</div>\",\n        \"\",\n        'Your Bands'[From Hour], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1,
+   "min_size": "530 by 290 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "waterfall-steps",
+   "name": "What drove the change",
+   "group": 6,
+   "collection": "g6",
+   "lead": "The steps build in order from the last period to this one, so each cause is counted before the total lands.",
+   "facts": {
+    "Use it for": "Explaining a rise or fall to leadership: which areas added requests and which cut them.",
+    "How it works": "Each step starts where the one before it ended. Red adds requests and green removes them.",
+    "Watch for": "Six steps at most. Group the small ones as \"Other\" so the total still adds up."
+   },
+   "css": ".$ .plot{display:flex;gap:10px;width:500px;max-width:100%}\n.$ .step{flex:1;text-align:center;font-size:14px;color:#C3D0E4}\n.$ .col{position:relative;height:190px;margin-bottom:8px;border-bottom:1px solid #345596}\n.$ .col i{position:absolute;left:0;right:0;bottom:calc(var(--b)*1%);height:calc(var(--h)*1%);background:#4C8DFF;transform-origin:bottom;animation:$-step .35s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*145ms) backwards}\n.$ .more i{background:#EF6A6A}\n.$ .less i{background:#39C47A;transform-origin:top}\n.$ .col b{position:absolute;left:0;right:0;white-space:nowrap;bottom:calc(var(--b)*1% + var(--h)*1% + 3px);color:#fff;font-weight:600;line-height:20px;animation:$-value .2s linear calc(var(--i)*145ms + 150ms) backwards}\n@keyframes $-step{from{opacity:.25;transform:scaleY(0)}}\n@keyframes $-value{from{opacity:0}}",
+   "html": "<div class='plot'>{{steps}}</div>",
+   "sample": {
+    "steps": "<div class='step ' style='--i:0;--b:0.0;--h:72.5'><div class='col'><i></i><b>500</b></div>Last week</div><div class='step more' style='--i:1;--b:72.5;--h:13.0'><div class='col'><i></i><b>▲ 90</b></div>Area A</div><div class='step less' style='--i:2;--b:79.7;--h:5.8'><div class='col'><i></i><b>▼ 40</b></div>Area B</div><div class='step more' style='--i:3;--b:79.7;--h:10.1'><div class='col'><i></i><b>▲ 70</b></div>Area C</div><div class='step less' style='--i:4;--b:87.0;--h:2.9'><div class='col'><i></i><b>▼ 20</b></div>Area D</div><div class='step ' style='--i:5;--b:0.0;--h:87.0'><div class='col'><i></i><b>600</b></div>This week</div>"
+   },
+   "dax_vars": {
+    "steps": "_Steps"
+   },
+   "dax": "VAR _Prior = [Your Prior Measure] + 0          // swap in your measures\nVAR _Current = [Your Current Measure] + 0\nVAR _Raw = ADDCOLUMNS(VALUES('Your Table'[Area]), \"@d\", [Your Current Measure] - [Your Prior Measure])\nVAR _Areas = ADDCOLUMNS(_Raw, \"@k\", RANKX(_Raw, 'Your Table'[Area], , ASC, Dense))\nVAR _Run =\n    ADDCOLUMNS(\n        _Areas,\n        \"@from\",\n            VAR _k = [@k]\n            RETURN _Prior + SUMX(FILTER(_Areas, [@k] < _k), [@d])\n    )\nVAR _N = COUNTROWS(_Run)\nVAR _Scale = MAX(MAX(_Prior, _Current), MAXX(_Run, MAX([@from], [@from] + [@d]))) * 1.15   // room for labels\nVAR _Middle =\n    CONCATENATEX(\n        _Run,\n        \"<div class='step \" & IF([@d] >= 0, \"more\", \"less\") & \"' style='--i:\" & [@k]\n            & \";--b:\" & FORMAT(DIVIDE(MIN([@from], [@from] + [@d]), _Scale, 0) * 100, \"0.0\")\n            & \";--h:\" & FORMAT(DIVIDE(ABS([@d]), _Scale, 0) * 100, \"0.0\")\n            & \"'><div class='col'><i></i><b>\" & IF([@d] >= 0, \"▲ \", \"▼ \") & FORMAT(ABS([@d]), \"#,##0\")\n            & \"</b></div>\" & 'Your Table'[Area] & \"</div>\",\n        \"\",\n        [@k], ASC\n    )\nVAR _First =\n    \"<div class='step' style='--i:0;--b:0;--h:\" & FORMAT(DIVIDE(_Prior, _Scale, 0) * 100, \"0.0\")\n        & \"'><div class='col'><i></i><b>\" & FORMAT(_Prior, \"#,##0\") & \"</b></div>Last week</div>\"\nVAR _Last =\n    \"<div class='step' style='--i:\" & (_N + 1) & \";--b:0;--h:\" & FORMAT(DIVIDE(_Current, _Scale, 0) * 100, \"0.0\")\n        & \"'><div class='col'><i></i><b>\" & FORMAT(_Current, \"#,##0\") & \"</b></div>This week</div>\"\nVAR _Steps = _First & _Middle & _Last",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.1,
+   "min_size": "530 by 250 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "slope-shift",
+   "name": "Who moved the most",
+   "group": 6,
+   "collection": "g6",
+   "lead": "Lines run from last period to this one, and the biggest mover stands out in white.",
+   "facts": {
+    "Use it for": "Comparing two periods across a few areas when the size of the move matters more than the rank.",
+    "How it works": "Every line draws at once, then the end labels appear.",
+    "Watch for": "Four or five lines at most. Areas with close values will overlap their labels."
+   },
+   "css": ".$ svg{width:480px;max-width:100%;overflow:visible}\n.$ .axis{stroke:#345596}\n.$ .run{stroke:#5F86C9;stroke-width:3;stroke-dasharray:100;animation:$-run .8s cubic-bezier(.5,0,.1,1) .25s backwards}\n.$ .big .run{stroke:#fff;stroke-width:5}\n.$ circle{fill:#5F86C9}\n.$ .big circle{fill:#fff}\n.$ text{fill:#C3D0E4;font-size:15px}\n.$ .big text{fill:#fff;font-weight:600}\n.$ .end{animation:$-end .3s linear 1s backwards}\n@keyframes $-run{from{stroke-dashoffset:100;stroke-width:1}}\n@keyframes $-end{from{opacity:0}}",
+   "html": "<svg viewBox='-20 0 440 230'><line class='axis' x1='130' y1='8' x2='130' y2='200'/><line class='axis' x1='310' y1='8' x2='310' y2='200'/>{{lines}}<text x='130' y='224' text-anchor='middle'>Last period</text><text x='310' y='224' text-anchor='middle'>This period</text></svg>",
+   "sample": {
+    "lines": "<g class=''><line class='run' x1='130' y1='27.7' x2='310' y2='20.0' pathLength='100'/><circle cx='130' cy='27.7' r='5'/><text x='118' y='32.7' text-anchor='end'>Area A 420</text><g class='end'><circle cx='310' cy='20.0' r='5'/><text x='322' y='25'>440</text></g></g><g class='big'><line class='run' x1='130' y1='108.9' x2='310' y2='46.3' pathLength='100'/><circle cx='130' cy='108.9' r='5'/><text x='118' y='113.9' text-anchor='end'>Area B 210</text><g class='end'><circle cx='310' cy='46.3' r='5'/><text x='322' y='51.3'>372</text></g></g><g class=''><line class='run' x1='130' y1='74.1' x2='310' y2='88.8' pathLength='100'/><circle cx='130' cy='74.1' r='5'/><text x='118' y='79.1' text-anchor='end'>Area C 300</text><g class='end'><circle cx='310' cy='88.8' r='5'/><text x='322' y='93.8'>262</text></g></g><g class=''><line class='run' x1='130' y1='139.8' x2='310' y2='143.6' pathLength='100'/><circle cx='130' cy='139.8' r='5'/><text x='118' y='144.8' text-anchor='end'>Area D 130</text><g class='end'><circle cx='310' cy='143.6' r='5'/><text x='322' y='148.6'>120</text></g></g>"
+   },
+   "dax_vars": {
+    "lines": "_Lines"
+   },
+   "dax": "VAR _Rows =\n    TOPN(\n        4,\n        ADDCOLUMNS(\n            VALUES('Your Table'[Area]),\n            \"@p\", [Your Prior Measure] + 0,           // swap in your measures\n            \"@c\", [Your Current Measure] + 0\n        ),\n        [@c], DESC\n    )\nVAR _Max = MAX(MAXX(_Rows, [@p]), MAXX(_Rows, [@c]))\nVAR _Big = MAXX(_Rows, ABS([@c] - [@p]))\nVAR _Lines =\n    CONCATENATEX(\n        _Rows,\n        VAR _y1 = 190 - DIVIDE([@p], _Max, 0) * 170\n        VAR _y2 = 190 - DIVIDE([@c], _Max, 0) * 170\n        VAR _a = FORMAT(_y1, \"0.0\")\n        VAR _b = FORMAT(_y2, \"0.0\")\n        RETURN\n            \"<g class='\" & IF(ABS([@c] - [@p]) = _Big, \"big\", \"\") & \"'><line class='run' x1='130' y1='\" & _a\n                & \"' x2='310' y2='\" & _b & \"' pathLength='100'/><circle cx='130' cy='\" & _a\n                & \"' r='5'/><text x='118' y='\" & FORMAT(_y1 + 5, \"0.0\") & \"' text-anchor='end'>\" & 'Your Table'[Area] & \" \"\n                & FORMAT([@p], \"#,##0\") & \"</text><g class='end'><circle cx='310' cy='\" & _b & \"' r='5'/><text x='322' y='\"\n                & FORMAT(_y2 + 5, \"0.0\") & \"'>\" & FORMAT([@c], \"#,##0\") & \"</text></g></g>\",\n        \"\"\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.3,
+   "min_size": "510 by 290 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "target-land",
+   "name": "Target lands on the bar",
+   "group": 6,
+   "collection": "g6",
+   "lead": "The actual value grows first, then the target drops into place so the gap is the last thing you see.",
+   "facts": {
+    "Use it for": "Installations or requests against plan.",
+    "How it works": "The target marker waits until the bar has stopped moving.",
+    "Watch for": "Use only real targets. The label names the gap in words, so color isn't the only signal."
+   },
+   "css": ".$ .rows{display:grid;gap:18px;width:500px;max-width:100%}\n.$ .rows>div{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}\n.$ .rows span+span{color:#C3D0E4}\n.$ .rail{grid-column:1/-1;position:relative;height:20px;background:#1A3873}\n.$ .rail i{display:block;height:100%;width:calc(var(--a)*1%);background:#4C8DFF;transform-origin:left;animation:$-actual .6s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*70ms) backwards}\n.$ .rail b{position:absolute;left:calc(var(--t)*1%);top:-5px;bottom:-5px;width:4px;margin-left:-4px;background:#fff;animation:$-target .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) calc(var(--i)*70ms + 650ms) backwards}\n@keyframes $-actual{from{opacity:.25;transform:scaleX(0)}}\n@keyframes $-target{from{opacity:0;transform:translateY(-14px) scaleY(.5)}}",
+   "html": "<div class='rows'>{{rows}}</div>",
+   "sample": {
+    "rows": "<div style='--i:0;--a:88;--t:80'><span>Area A</span><span>8 above target</span><div class='rail'><i></i><b></b></div></div><div style='--i:1;--a:61;--t:75'><span>Area B</span><span>14 below target</span><div class='rail'><i></i><b></b></div></div><div style='--i:2;--a:90;--t:90'><span>Area C</span><span>On target</span><div class='rail'><i></i><b></b></div></div>"
+   },
+   "dax_vars": {
+    "rows": "_Rows"
+   },
+   "dax": "VAR _T =\n    ADDCOLUMNS(\n        VALUES('Your Table'[Area]),\n        \"@a\", [Your Actual Measure] + 0,             // swap in your measures\n        \"@t\", [Your Target Measure]\n    )\nVAR _Has = FILTER(_T, NOT ISBLANK([@t]))            // no target, no row\nVAR _Scale = MAX(MAXX(_Has, [@a]), MAXX(_Has, [@t]))\nVAR _Rows =\n    CONCATENATEX(\n        _Has,\n        VAR _Gap = ROUND([@a] - [@t], 0)\n        RETURN\n            \"<div style='--i:\" & (RANKX(_Has, 'Your Table'[Area], , ASC, Dense) - 1)\n                & \";--a:\" & FORMAT(DIVIDE([@a], _Scale, 0) * 100, \"0.0\")\n                & \";--t:\" & FORMAT(DIVIDE([@t], _Scale, 0) * 100, \"0.0\")\n                & \"'><span>\" & 'Your Table'[Area] & \"</span><span>\"\n                & SWITCH(SIGN(_Gap), 1, FORMAT(_Gap, \"#,##0\") & \" above target\", -1, FORMAT(-_Gap, \"#,##0\") & \" below target\", \"On target\")\n                & \"</span><div class='rail'><i></i><b></b></div></div>\",\n        \"\",\n        'Your Table'[Area], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.3,
+   "min_size": "530 by 210 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "total-splits",
+   "name": "Total splits by type",
+   "group": 6,
+   "collection": "g6",
+   "lead": "One bar shows the total, then separates into New and Repeat.",
+   "facts": {
+    "Use it for": "Introducing the mix after the headline total.",
+    "How it works": "Both parts start as one color and touching. The gap and the colors arrive together.",
+    "Watch for": "New stays green and Repeat stays blue. Pick one meaning per color and keep it."
+   },
+   "css": ".$ .set{width:500px;max-width:100%}\n.$ .total{font-size:44px;line-height:1.1;font-weight:600}\n.$ .total small{font-size:15px;font-weight:400;color:#C3D0E4}\n.$ .bar{display:flex;height:44px;margin:16px 0 10px}\n.$ .bar i{flex:var(--w) 0 0;background:#39C47A;animation:$-split .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .7s backwards}\n.$ .bar i+i{background:#4C8DFF;margin-left:10px;animation:$-split .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .7s backwards,$-part .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .7s backwards}\n.$ .key{display:flex;justify-content:space-between;font-size:16px;animation:$-key .3s linear 1s backwards}\n.$ .key b{font-weight:600}\n@keyframes $-split{from{background:#8CC4F5}}\n@keyframes $-part{from{margin-left:0}}\n@keyframes $-key{from{opacity:0}}",
+   "html": "<div class='set'><div class='total'>{{total}} <small>requests</small></div><div class='bar'><i style='--w:{{aw}}'></i><i style='--w:{{bw}}'></i></div><div class='key'><span><b>{{at}}</b> New</span><span><b>{{bt}}</b> Repeat</span></div></div>",
+   "sample": {
+    "total": "1,284",
+    "aw": "71.0",
+    "bw": "29.0",
+    "at": "71%",
+    "bt": "29%"
+   },
+   "dax_vars": {
+    "total": "_Total",
+    "aw": "_NewWidth",
+    "bw": "_RepeatWidth",
+    "at": "_NewText",
+    "bt": "_RepeatText"
+   },
+   "dax": "VAR _New = [Your New Measure] + 0          // swap in your measures\nVAR _Repeat = [Your Repeat Measure] + 0\nVAR _Share = DIVIDE(_New, _New + _Repeat, 0)\nVAR _Total = FORMAT(_New + _Repeat, \"#,##0\")\nVAR _NewWidth = FORMAT(_Share * 100, \"0.0\")\nVAR _RepeatWidth = FORMAT((1 - _Share) * 100, \"0.0\")\nVAR _NewText = FORMAT(_Share, \"0%\")\nVAR _RepeatText = FORMAT(1 - ROUND(_Share, 2), \"0%\")",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.3,
+   "min_size": "530 by 170 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "more-or-fewer",
+   "name": "More or fewer than before",
+   "group": 6,
+   "collection": "g6",
+   "lead": "Bars grow out from a center line: more requests to the right, fewer to the left.",
+   "facts": {
+    "Use it for": "Ranking areas by change instead of by size.",
+    "How it works": "Every bar starts at zero in the middle and shares one scale.",
+    "Watch for": "Sort by the change, so the story reads from top to bottom."
+   },
+   "css": ".$ .rows{width:500px;max-width:100%;display:grid;gap:12px}\n.$ .rows>div{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;font-size:15px}\n.$ .lane{position:relative;height:28px;background:linear-gradient(#5F86C9,#5F86C9) 50% 0/2px 100% no-repeat}\n.$ .lane i{position:absolute;top:2px;bottom:2px;left:50%;width:calc(var(--w)*.38%);background:#EF6A6A;transform-origin:left;animation:$-out .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*60ms) backwards}\n.$ .lane b{position:absolute;top:4px;left:calc(50% + var(--w)*.38% + 8px);line-height:20px;white-space:nowrap;font-weight:600;animation:$-label .25s linear calc(var(--i)*60ms + 350ms) backwards}\n.$ .less .lane i{left:auto;right:50%;background:#39C47A;transform-origin:right}\n.$ .less .lane b{left:auto;right:calc(50% + var(--w)*.38% + 8px)}\n@keyframes $-out{from{opacity:.25;transform:scaleX(0)}}\n@keyframes $-label{from{opacity:0}}",
+   "html": "<div class='rows'>{{rows}}</div>",
+   "sample": {
+    "rows": "<div class='more' style='--i:0;--w:100.0'><span>Area A</span><div class='lane'><i></i><b>▲ 90</b></div></div><div class='more' style='--i:1;--w:77.8'><span>Area C</span><div class='lane'><i></i><b>▲ 70</b></div></div><div class='more' style='--i:2;--w:13.3'><span>Area E</span><div class='lane'><i></i><b>▲ 12</b></div></div><div class='less' style='--i:3;--w:22.2'><span>Area D</span><div class='lane'><i></i><b>▼ 20</b></div></div><div class='less' style='--i:4;--w:44.4'><span>Area B</span><div class='lane'><i></i><b>▼ 40</b></div></div>"
+   },
+   "dax_vars": {
+    "rows": "_Rows"
+   },
+   "dax": "VAR _T = ADDCOLUMNS(VALUES('Your Table'[Area]), \"@d\", [Your Current Measure] - [Your Prior Measure] + 0)   // swap in your names\nVAR _Max = MAXX(_T, ABS([@d]))\nVAR _Ranked = ADDCOLUMNS(_T, \"@i\", VAR _d = [@d] RETURN COUNTROWS(FILTER(_T, [@d] > _d)) + 0)\nVAR _Rows =\n    CONCATENATEX(\n        _Ranked,\n        \"<div class='\" & IF([@d] < 0, \"less\", \"more\") & \"' style='--i:\" & [@i] & \";--w:\" & FORMAT(DIVIDE(ABS([@d]), _Max, 0) * 100, \"0.0\")\n            & \"'><span>\" & 'Your Table'[Area] & \"</span><div class='lane'><i></i><b>\"\n            & SWITCH(SIGN([@d]), 1, \"▲ \", -1, \"▼ \", \"\") & FORMAT(ABS([@d]), \"#,##0\") & \"</b></div></div>\",\n        \"\",\n        [@d], DESC,\n        'Your Table'[Area], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 0.8,
+   "min_size": "530 by 220 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "ranked-list",
+   "name": "Ranked list with change",
+   "group": 6,
+   "collection": "g6",
+   "lead": "The top five arrive in order, each with its length, its value and what changed.",
+   "facts": {
+    "Use it for": "Highest-demand units or areas.",
+    "How it works": "Rows slide in 60 ms apart while their bars grow.",
+    "Watch for": "Ties share a rank and the next number is skipped, as in a standard ranking."
+   },
+   "css": ".$ .list{width:520px;max-width:100%}\n.$ .list>div{display:grid;grid-template-columns:28px 76px 1fr 44px 56px;gap:12px;align-items:center;height:44px;border-bottom:1px solid #274680;font-size:15px;animation:$-row .35s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*60ms) backwards}\n.$ .list>div:last-child{border:0}\n.$ .rank{color:#C3D0E4}\n.$ .list i{display:block;height:12px;width:calc(var(--w)*1%);background:#4C8DFF;transform-origin:left;animation:$-bar .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*60ms + 100ms) backwards}\n.$ .list b{text-align:right;font-weight:600}\n.$ .chg{text-align:right}\n.$ .up{color:#EF6A6A}.$ .down{color:#39C47A}\n@keyframes $-row{from{opacity:0;transform:translateX(-14px)}}\n@keyframes $-bar{from{opacity:.25;transform:scaleX(0)}}",
+   "html": "<div class='list'>{{rows}}</div>",
+   "sample": {
+    "rows": "<div style='--i:0;--w:100.0'><span class='rank'>01</span><span>Unit A</span><i></i><b>96</b><span class='chg up'>▲ 18</span></div><div style='--i:1;--w:91.7'><span class='rank'>02</span><span>Unit B</span><i></i><b>88</b><span class='chg down'>▼ 6</span></div><div style='--i:2;--w:91.7'><span class='rank'>02</span><span>Unit C</span><i></i><b>88</b><span class='chg up'>▲ 9</span></div><div style='--i:3;--w:74.0'><span class='rank'>04</span><span>Unit D</span><i></i><b>71</b><span class='chg up'>▲ 4</span></div><div style='--i:4;--w:66.7'><span class='rank'>05</span><span>Unit E</span><i></i><b>64</b><span class='chg down'>▼ 11</span></div>"
+   },
+   "dax_vars": {
+    "rows": "_Rows"
+   },
+   "dax": "VAR _T =\n    ADDCOLUMNS(\n        VALUES('Your Table'[Unit Name]),              // swap in your names\n        \"@v\", [Your Current Measure] + 0,\n        \"@d\", [Your Current Measure] - [Your Prior Measure] + 0\n    )\nVAR _Top = TOPN(5, _T, [@v], DESC, 'Your Table'[Unit Name], ASC)\nVAR _Ranked =\n    ADDCOLUMNS(\n        _Top,\n        \"@r\", RANKX(_Top, [@v], , DESC, Skip),\n        \"@k\", RANKX(_Top, 'Your Table'[Unit Name], , ASC, Dense)\n    )\nVAR _Max = MAXX(_Top, [@v])\nVAR _Rows =\n    CONCATENATEX(\n        _Ranked,\n        VAR _r = [@r]\n        VAR _k = [@k]\n        VAR _i = COUNTROWS(FILTER(_Ranked, [@r] < _r || ([@r] = _r && [@k] < _k))) + 0\n        RETURN\n            \"<div style='--i:\" & _i & \";--w:\" & FORMAT(DIVIDE([@v], _Max, 0) * 100, \"0.0\")\n                & \"'><span class='rank'>\" & FORMAT([@r], \"00\") & \"</span><span>\" & 'Your Table'[Unit Name]\n                & \"</span><i></i><b>\" & FORMAT([@v], \"#,##0\") & \"</b><span class='chg \"\n                & SWITCH(SIGN([@d]), 1, \"up'>▲ \", -1, \"down'>▼ \", \"'>\") & FORMAT(ABS([@d]), \"#,##0\") & \"</span></div>\",\n        \"\",\n        [@r], ASC,\n        [@k], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 0.8,
+   "min_size": "550 by 250 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "rollout-stages",
+   "name": "Rollout by stage",
+   "group": 6,
+   "collection": "g6",
+   "lead": "Each stage narrows from the one before it, so the biggest drop shows where the rollout is stuck.",
+   "facts": {
+    "Use it for": "Installation progress: planned, delivered, installed, reporting.",
+    "How it works": "Each bar opens from its center after the one above it.",
+    "Watch for": "Every unit must pass through the stages in order. If some skip one, use separate bars."
+   },
+   "css": ".$ .rows{width:500px;max-width:100%;display:grid;gap:6px}\n.$ .rows>div{display:grid;grid-template-columns:88px 1fr 92px;gap:12px;align-items:center;font-size:15px}\n.$ .rows i{display:grid;place-items:center;justify-self:center;height:46px;width:calc(var(--w)*1%);background:#2F63C4;font-style:normal;font-size:18px;font-weight:600;animation:$-open .45s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*135ms) backwards}\n.$ .rows span+i+span{text-align:right;color:#C3D0E4;font-size:14px;animation:$-note .3s linear calc(var(--i)*135ms + 250ms) backwards}\n@keyframes $-open{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}\n@keyframes $-note{from{opacity:0}}",
+   "html": "<div class='rows'>{{rows}}</div>",
+   "sample": {
+    "rows": "<div style='--i:0;--w:100'><span>Planned</span><i>200</i><span></span></div><div style='--i:1;--w:82'><span>Delivered</span><i>164</i><span>36 to deliver</span></div><div style='--i:2;--w:75'><span>Installed</span><i>150</i><span>14 to install</span></div><div style='--i:3;--w:70.5'><span>Reporting</span><i>141</i><span>9 silent</span></div>"
+   },
+   "dax_vars": {
+    "rows": "_Rows"
+   },
+   "dax": "VAR _Planned = [Units Planned] + 0              // swap in your measures\nVAR _Delivered = [Units Delivered] + 0\nVAR _Installed = [Units Installed] + 0\nVAR _Reporting = [Units Reporting] + 0\nVAR _Stages =\n    UNION(\n        ROW(\"@i\", 0, \"@n\", \"Planned\", \"@v\", _Planned, \"@t\", \"\"),\n        ROW(\"@i\", 1, \"@n\", \"Delivered\", \"@v\", _Delivered, \"@t\", FORMAT(_Planned - _Delivered, \"#,##0\") & \" to deliver\"),\n        ROW(\"@i\", 2, \"@n\", \"Installed\", \"@v\", _Installed, \"@t\", FORMAT(_Delivered - _Installed, \"#,##0\") & \" to install\"),\n        ROW(\"@i\", 3, \"@n\", \"Reporting\", \"@v\", _Reporting, \"@t\", FORMAT(_Installed - _Reporting, \"#,##0\") & \" silent\")\n    )\nVAR _Rows =\n    CONCATENATEX(\n        _Stages,\n        \"<div style='--i:\" & [@i] & \";--w:\" & FORMAT(DIVIDE([@v], _Planned, 0) * 100, \"0.0\") & \"'><span>\" & [@n]\n            & \"</span><i>\" & FORMAT([@v], \"#,##0\") & \"</i><span>\" & [@t] & \"</span></div>\",\n        \"\",\n        [@i], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1,
+   "min_size": "530 by 230 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "range-median",
+   "name": "Range and median",
+   "group": 6,
+   "collection": "g6",
+   "lead": "A line opens from the shortest to the longest time, then the median lands on it.",
+   "facts": {
+    "Use it for": "Response time by area: Quickest, Median and Longest.",
+    "How it works": "The range grows from its left end. The marker drops in when it stops.",
+    "Watch for": "One extreme value stretches the whole scale. Cap it and say so if that happens."
+   },
+   "css": ".$ .rows{width:500px;max-width:100%;display:grid;gap:22px}\n.$ .rows>div{display:grid;grid-template-columns:76px 1fr 60px;gap:12px;align-items:center;font-size:15px}\n.$ .lane{position:relative;height:24px;border-bottom:1px solid #274680}\n.$ .lane i{position:absolute;top:8px;height:8px;left:calc(var(--a)*1%);width:calc(var(--b)*1% - var(--a)*1%);background:#4C8DFF;transform-origin:left;animation:$-range .6s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*70ms) backwards}\n.$ .lane b{position:absolute;top:2px;left:calc(var(--m)*1%);width:6px;height:20px;margin-left:-3px;background:#fff;animation:$-median .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) calc(var(--i)*70ms + 500ms) backwards}\n.$ .rows span+div+span{text-align:right;font-weight:600}\n.$ p{margin:14px 0 0;font-size:14px;color:#C3D0E4}\n@keyframes $-range{from{opacity:.25;transform:scaleX(0)}}\n@keyframes $-median{from{opacity:0;transform:translateY(-14px) scaleY(.5)}}",
+   "html": "<div><div class='rows'>{{rows}}</div><p>Hours until closed. Bar: quickest to longest. White mark: median.</p></div>",
+   "sample": {
+    "rows": "<div style='--i:0;--a:5;--b:45;--m:17.5'><span>Area A</span><div class='lane'><i></i><b></b></div><span>7 h</span></div><div style='--i:1;--a:10;--b:77.5;--m:30'><span>Area B</span><div class='lane'><i></i><b></b></div><span>12 h</span></div><div style='--i:2;--a:7.5;--b:60;--m:22.5'><span>Area C</span><div class='lane'><i></i><b></b></div><span>9 h</span></div><div style='--i:3;--a:15;--b:100;--m:47.5'><span>Area D</span><div class='lane'><i></i><b></b></div><span>19 h</span></div>"
+   },
+   "dax_vars": {
+    "rows": "_Rows"
+   },
+   "dax": "VAR _T =\n    ADDCOLUMNS(\n        VALUES('Your Table'[Area]),                  // swap in your names\n        \"@a\", [Quickest Hours],\n        \"@m\", [Median Hours],\n        \"@b\", [Longest Hours]\n    )\nVAR _Has = FILTER(_T, NOT ISBLANK([@m]))\nVAR _Max = MAXX(_Has, [@b])\nVAR _Rows =\n    CONCATENATEX(\n        _Has,\n        \"<div style='--i:\" & (RANKX(_Has, 'Your Table'[Area], , ASC, Dense) - 1)\n            & \";--a:\" & FORMAT(DIVIDE([@a], _Max, 0) * 100, \"0.0\")\n            & \";--b:\" & FORMAT(DIVIDE([@b], _Max, 0) * 100, \"0.0\")\n            & \";--m:\" & FORMAT(DIVIDE([@m], _Max, 0) * 100, \"0.0\")\n            & \"'><span>\" & 'Your Table'[Area] & \"</span><div class='lane'><i></i><b></b></div><span>\" & FORMAT([@m], \"#,##0\") & \" h</span></div>\",\n        \"\",\n        'Your Table'[Area], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.2,
+   "min_size": "530 by 230 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "vital-few",
+   "name": "The few that make up most",
+   "group": 6,
+   "collection": "g6",
+   "lead": "Bars build from largest to smallest while the running total climbs to 80%.",
+   "facts": {
+    "Use it for": "Showing how few areas account for most requests, to focus staffing.",
+    "How it works": "The bars that reach 80% stay bright. The line is the running share.",
+    "Watch for": "If the line is almost straight, demand is even and this chart has no story."
+   },
+   "css": ".$ svg{width:500px;max-width:100%;overflow:visible}\n.$ rect{fill:#345596;transform-box:fill-box;transform-origin:bottom;animation:$-bar .4s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*70ms) backwards}\n.$ .few{fill:#4C8DFF}\n.$ .base{stroke:#345596}\n.$ .mark{stroke:#fff;stroke-dasharray:6 6}\n.$ polyline{fill:none;stroke:#F5C542;stroke-width:3;stroke-linejoin:round;stroke-dasharray:100;animation:$-climb 1s cubic-bezier(.5,0,.1,1) .2s backwards}\n.$ text{fill:#C3D0E4;font-size:14px}\n.$ .say{fill:#fff;font-weight:600;animation:$-say .3s linear 1.1s backwards}\n@keyframes $-bar{from{opacity:.25;transform:scaleY(0)}}\n@keyframes $-climb{from{stroke-dashoffset:100;stroke-width:1}}\n@keyframes $-say{from{opacity:0}}",
+   "html": "<svg viewBox='0 0 440 236'><line class='mark' x1='0' y1='50' x2='400' y2='50'/><text x='440' y='55' text-anchor='end'>80%</text>{{bars}}<line class='base' x1='0' y1='210' x2='400' y2='210'/><polyline points='{{pts}}' pathLength='100'/><text class='say' x='0' y='232'>{{say}}</text></svg>",
+   "sample": {
+    "bars": "<rect class='few' style='--i:0' x='4' y='148.0' width='32' height='62.0'/><rect class='few' style='--i:1' x='44' y='162.0' width='32' height='48.0'/><rect class='few' style='--i:2' x='84' y='174.0' width='32' height='36.0'/><rect class='few' style='--i:3' x='124' y='191.0' width='32' height='19.0'/><rect class='' style='--i:4' x='164' y='198.0' width='32' height='12.0'/><rect class='' style='--i:5' x='204' y='201.0' width='32' height='9.0'/><rect class='' style='--i:6' x='244' y='204.0' width='32' height='6.0'/><rect class='' style='--i:7' x='284' y='206.0' width='32' height='4.0'/><rect class='' style='--i:8' x='324' y='207.6' width='32' height='2.4'/><rect class='' style='--i:9' x='364' y='208.4' width='32' height='1.6'/>",
+    "pts": "20,148.0 60,100.0 100,64.0 140,45.0 180,33.0 220,24.0 260,18.0 300,14.0 340,11.6 380,10.0",
+    "say": "4 of 10 areas make 80% of requests"
+   },
+   "dax_vars": {
+    "bars": "_Bars",
+    "pts": "_Points",
+    "say": "_Say"
+   },
+   "dax": "VAR _T = FILTER(ADDCOLUMNS(VALUES('Your Table'[Area]), \"@v\", [Your Requests Measure]), [@v] > 0)   // swap in your names\nVAR _Keyed = ADDCOLUMNS(_T, \"@s\", [@v] - RANKX(_T, 'Your Table'[Area], , ASC, Dense) / 100000)   // splits ties\nVAR _Total = SUMX(_Keyed, [@v])\nVAR _N = COUNTROWS(_Keyed)\nVAR _Run =\n    ADDCOLUMNS(\n        _Keyed,\n        \"@i\", VAR _s = [@s] RETURN COUNTROWS(FILTER(_Keyed, [@s] > _s)) + 0,\n        \"@c\", VAR _s = [@s] RETURN SUMX(FILTER(_Keyed, [@s] >= _s), [@v])\n    )\nVAR _Step = DIVIDE(400, _N)\nVAR _Bars =\n    CONCATENATEX(\n        _Run,\n        VAR _h = DIVIDE([@v], _Total) * 200\n        RETURN\n            \"<rect class='\" & IF([@c] - [@v] < 0.8 * _Total, \"few\", \"\") & \"' style='--i:\" & [@i]\n                & \"' x='\" & FORMAT([@i] * _Step + _Step * 0.1, \"0.0\") & \"' y='\" & FORMAT(210 - _h, \"0.0\")\n                & \"' width='\" & FORMAT(_Step * 0.8, \"0.0\") & \"' height='\" & FORMAT(_h, \"0.0\") & \"'/>\",\n        \"\",\n        [@i], ASC\n    )\nVAR _Points =\n    CONCATENATEX(\n        _Run,\n        FORMAT(([@i] + 0.5) * _Step, \"0.0\") & \",\" & FORMAT(210 - DIVIDE([@c], _Total) * 200, \"0.0\"),\n        \" \",\n        [@i], ASC\n    )\nVAR _Few = COUNTROWS(FILTER(_Run, [@c] - [@v] < 0.8 * _Total))\nVAR _Say = _Few & \" of \" & _N & \" areas make 80% of requests\"",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.4,
+   "min_size": "530 by 310 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "arrow-flip",
+   "name": "Arrow flip",
+   "group": 1,
+   "collection": "g1",
+   "lead": "The change turns over when its direction reverses. If the direction hasn't changed, it stays still.",
+   "facts": {
+    "Use it for": "KPI strips, when a site goes from rising to falling week over week.",
+    "How it works": "The front shows last period's change and the back shows this one. The measure adds the turn class only when the sign differs.",
+    "Watch for": "Red means more requests and green means fewer. Pick one meaning per color and keep it."
+   },
+   "css": ".$ .kpi b{display:block;font-size:44px;line-height:1.15;font-weight:600}\n.$ .kpi span{font-size:14px;color:#C3D0E4}\n.$ .flip{height:32px;margin-top:8px;perspective:300px;font-size:20px;font-weight:600}\n.$ .card{position:relative;height:100%;transform-style:preserve-3d}\n.$ .card span{position:absolute;inset:0;font-size:20px;backface-visibility:hidden}\n.$ .card span+span{transform:rotateX(180deg)}\n.$ .turn{transform:rotateX(180deg);animation:$-turn .6s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .5s backwards}\n.$ .card .up{color:#EF6A6A}.$ .card .down{color:#39C47A}.$ .card .flat{color:#C3D0E4}\n@keyframes $-turn{from{transform:none}}",
+   "html": "<div class='kpi'><b>{{value}}</b><span>Requests vs last week</span><div class='flip'><div class='card {{turn}}'><span class='{{fc}}'>{{front}}</span><span class='{{nc}}'>{{now}}</span></div></div></div>",
+   "sample": {
+    "value": "578",
+    "turn": "turn",
+    "fc": "up",
+    "front": "▲ 12%",
+    "nc": "down",
+    "now": "▼ 6%"
+   },
+   "dax_vars": {
+    "value": "_Value",
+    "turn": "_Turn",
+    "fc": "_FrontClass",
+    "front": "_FrontText",
+    "nc": "_NowClass",
+    "now": "_NowText"
+   },
+   "dax": "VAR _This = [Requests This Week]          // swap in your measures\nVAR _Last = [Requests Last Week]\nVAR _Before = [Requests Two Weeks Ago]\nVAR _Now = DIVIDE(_This - _Last, _Last)\nVAR _Prev = DIVIDE(_Last - _Before, _Before)\nVAR _Flips = NOT ISBLANK(_Now) && NOT ISBLANK(_Prev) && SIGN(_Now) <> SIGN(_Prev)\nVAR _Front = IF(_Flips, _Prev, _Now)\nVAR _Value = FORMAT(_This, \"#,##0\")\nVAR _Turn = IF(_Flips, \"turn\", \"\")\nVAR _FrontText = IF(ISBLANK(_Front), \"No prior comparison\", SWITCH(SIGN(_Front), 1, \"▲ \", -1, \"▼ \", \"\") & FORMAT(ABS(_Front), \"0%\"))\nVAR _NowText = IF(ISBLANK(_Now), \"No prior comparison\", SWITCH(SIGN(_Now), 1, \"▲ \", -1, \"▼ \", \"\") & FORMAT(ABS(_Now), \"0%\"))\nVAR _FrontClass = SWITCH(SIGN(_Front), 1, \"up\", -1, \"down\", \"flat\")\nVAR _NowClass = SWITCH(SIGN(_Now), 1, \"up\", -1, \"down\", \"flat\")",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.1,
+   "min_size": "180 by 150 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "number-highlight",
+   "name": "Number highlight",
+   "group": 1,
+   "collection": "g1",
+   "lead": "A line circles the figure that matters while the others step back.",
+   "facts": {
+    "Use it for": "The Executive Summary, on the KPI the written summary talks about.",
+    "How it works": "The ellipse draws with a dash offset and the neighbours fade to 45%.",
+    "Watch for": "One per page. Two circled numbers cancel each other out."
+   },
+   "css": ".$ .set{display:flex;justify-content:center;gap:64px;padding:12px 0}\n.$ .set div{position:relative;text-align:center;font-size:14px;color:#C3D0E4}\n.$ b{display:block;font-size:40px;line-height:1.2;color:#fff;font-weight:600}\n.$ .dim{opacity:.45;animation:$-dim .4s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .3s backwards}\n.$ svg{position:absolute;left:50%;top:50%;width:136px;height:100px;margin:-50px -68px}\n.$ ellipse{fill:none;stroke:#F5C542;stroke-width:3;stroke-dasharray:100;animation:$-circle .6s cubic-bezier(.5,0,.1,1) .5s backwards}\n@keyframes $-dim{from{opacity:1}}\n@keyframes $-circle{from{stroke-dashoffset:100;stroke-width:1}}",
+   "html": "<div class='set'><div class='dim'><b>{{a}}</b>Backlog</div><div><b>{{b}}</b>Avg / Day<svg viewBox='0 0 136 100'><ellipse cx='68' cy='50' rx='66' ry='48' pathLength='100'/></svg></div><div class='dim'><b>{{c}}</b>Overdue</div></div>",
+   "sample": {
+    "a": "402",
+    "b": "578",
+    "c": "176"
+   },
+   "dax_vars": {
+    "a": "_Backlog",
+    "b": "_AvgDay",
+    "c": "_Overdue"
+   },
+   "dax": "VAR _Backlog = FORMAT([Your Backlog Measure], \"#,##0\")   // swap in your measures\nVAR _AvgDay = FORMAT([Your Avg per Day Measure], \"#,##0\")\nVAR _Overdue = FORMAT([Your Overdue Measure], \"#,##0\")",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1.1,
+   "min_size": "390 by 130 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "text-highlight",
+   "name": "Text highlight",
+   "group": 1,
+   "collection": "g1",
+   "lead": "A marker sweeps across the one phrase that drives the recommendation.",
+   "facts": {
+    "Use it for": "The written summary page.",
+    "How it works": "A flat band behind the phrase opens from left to right with clip-path.",
+    "Watch for": "Build the phrase from measures. A typed number goes stale."
+   },
+   "css": ".$ p{margin:0;width:440px;max-width:100%;font-size:26px;line-height:1.45;text-align:center}\n.$ mark{position:relative;z-index:0;background:none;color:#fff;font-weight:600;white-space:nowrap}\n.$ mark::before{content:'';position:absolute;inset:3px -5px;z-index:-1;background:#2F63C4;animation:$-sweep .75s cubic-bezier(.5,0,.1,1) .25s backwards}\n@keyframes $-sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}",
+   "html": "<p>Requests are <mark>{{phrase}}</mark> compared with the prior period.</p>",
+   "sample": {
+    "phrase": "up 12% at Site A"
+   },
+   "dax_vars": {
+    "phrase": "_Phrase"
+   },
+   "dax": "VAR _Change = DIVIDE([Your Current Measure] - [Your Prior Measure], [Your Prior Measure])   // swap in your measures\nVAR _Site = SELECTEDVALUE('Your Table'[Site], \"all sites\")\nVAR _Phrase =\n    IF(\n        ISBLANK(_Change),\n        \"not comparable\",\n        SWITCH(SIGN(_Change), 1, \"up \" & FORMAT(_Change, \"0%\"), -1, \"down \" & FORMAT(-_Change, \"0%\"), \"level\") & \" at \" & _Site\n    )",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1,
+   "min_size": "470 by 110 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "progress-bar",
+   "name": "Progress bar",
+   "group": 1,
+   "collection": "g1",
+   "lead": "The small share fills first, then the large one, so both register.",
+   "facts": {
+    "Use it for": "Today: units at 80% capacity or more against the rest.",
+    "How it works": "Two bars scale from the left, the second starting half a second later.",
+    "Watch for": "Format the width with \"0.0\". Using \"0.##\" turns 100 into \"100.\" and the bar disappears."
+   },
+   "css": ".$ .set{width:420px;max-width:100%;display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:16px}\n.$ b{font-weight:600}\n.$ .track{grid-column:1/-1;height:14px;background:#1A3873;margin-bottom:14px}\n.$ .track:last-child{margin:0}\n.$ .track i{display:block;height:100%;width:var(--w);transform-origin:left;background:#EF6A6A;animation:$-small .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .15s backwards}\n.$ .track .rest{background:#4C8DFF;animation:$-large .9s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .65s backwards}\n@keyframes $-small{from{opacity:.25;transform:scaleX(0)}}\n@keyframes $-large{from{opacity:.25;transform:scaleX(0)}}",
+   "html": "<div class='set'><span>At 80% or more</span><b>{{ft}}</b><div class='track'><i style='--w:{{fw}}%'></i></div><span>Under 80%</span><b>{{rt}}</b><div class='track'><i class='rest' style='--w:{{rw}}%'></i></div></div>",
+   "sample": {
+    "ft": "10%",
+    "fw": "10.0",
+    "rt": "90%",
+    "rw": "90.0"
+   },
+   "dax_vars": {
+    "ft": "_FullText",
+    "fw": "_FullWidth",
+    "rt": "_RestText",
+    "rw": "_RestWidth"
+   },
+   "dax": "VAR _Full = DIVIDE([Units at 80 Percent or More], [Units Reporting], 0)   // swap in your measures\nVAR _FullText = FORMAT(_Full, \"0%\")\nVAR _FullWidth = FORMAT(_Full * 100, \"0.0\")\nVAR _RestText = FORMAT(1 - ROUND(_Full, 2), \"0%\")\nVAR _RestWidth = FORMAT((1 - _Full) * 100, \"0.0\")",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.6,
+   "min_size": "450 by 150 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "line-draw",
+   "name": "Line draw",
+   "group": 1,
+   "collection": "g1",
+   "lead": "The line draws from left to right, then the latest value appears at its end.",
+   "facts": {
+    "Use it for": "The 30-day requests line on the trends page.",
+    "How it works": "pathLength is set to 100, so one dash offset works for any number of days.",
+    "Watch for": "End on the last complete day. Today's partial count reads as a drop."
+   },
+   "css": ".$ svg{width:480px;max-width:100%;overflow:visible}\n.$ .base{stroke:#345596}\n.$ polyline{fill:none;stroke:#8CC4F5;stroke-width:3;stroke-linejoin:round;stroke-dasharray:100;animation:$-draw 1s cubic-bezier(.5,0,.1,1) backwards}\n.$ circle{fill:#F5C542;transform-box:fill-box;transform-origin:center;animation:$-point .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) 1s backwards}\n.$ text{fill:#fff;font-size:20px;font-weight:600;text-anchor:end;animation:$-value .3s var(--m-ease,cubic-bezier(.3,.7,.1,1)) 1.05s backwards}\n@keyframes $-draw{from{stroke-dashoffset:100;stroke-width:1}}\n@keyframes $-point{from{transform:scale(0)}}\n@keyframes $-value{from{opacity:0}}",
+   "html": "<svg viewBox='0 0 420 190'><line class='base' x1='20' y1='170' x2='400' y2='170'/><polyline points='{{pts}}' pathLength='100'/><circle cx='400' cy='{{y}}' r='6'/><text x='402' y='{{ty}}'>{{last}}</text></svg>",
+   "sample": {
+    "pts": "20,120 47,112 74,116 101,104 128,108 156,96 183,101 210,88 237,92 264,80 292,84 319,70 346,74 373,58 400,52",
+    "y": "52",
+    "ty": "34",
+    "last": "578"
+   },
+   "dax_vars": {
+    "pts": "_Points",
+    "y": "_LastY",
+    "ty": "_TextY",
+    "last": "_LastText"
+   },
+   "dax": "VAR _End = MAX('Calendar'[Date])            // use your last complete day\nVAR _Days =\n    ADDCOLUMNS(\n        DATESINPERIOD('Calendar'[Date], _End, -30, DAY),\n        \"@v\", [Your Requests Measure] + 0     // swap in your measure\n    )\nVAR _Start = MINX(_Days, 'Calendar'[Date])\nVAR _Span = INT(MAXX(_Days, 'Calendar'[Date]) - _Start)\nVAR _Max = MAXX(_Days, [@v])\nVAR _Points =\n    CONCATENATEX(\n        _Days,\n        FORMAT(20 + DIVIDE(INT('Calendar'[Date] - _Start), _Span, 0) * 380, \"0.0\") & \",\"\n            & FORMAT(170 - DIVIDE([@v], _Max, 0) * 130, \"0.0\"),\n        \" \",\n        'Calendar'[Date], ASC\n    )\nVAR _LastValue = MAXX(FILTER(_Days, 'Calendar'[Date] = _End), [@v])\nVAR _LastPos = 170 - DIVIDE(_LastValue, _Max, 0) * 130\nVAR _LastY = FORMAT(_LastPos, \"0.0\")\nVAR _TextY = FORMAT(_LastPos - 18, \"0.0\")\nVAR _LastText = FORMAT(_LastValue, \"#,##0\")",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.5,
+   "min_size": "510 by 260 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "bars-grow",
+   "name": "Bars grow",
+   "group": 1,
+   "collection": "g1",
+   "lead": "The week builds from left to right, then the busiest day turns gold.",
+   "facts": {
+    "Use it for": "Average requests by weekday.",
+    "How it works": "Each bar starts 50 ms after the one before it.",
+    "Watch for": "The source turns the winner green. Here it is gold, so it reads as the peak and not as a good result."
+   },
+   "css": ".$ .week{display:flex;align-items:flex-end;gap:12px;width:460px;max-width:100%}\n.$ .week div{flex:1;display:flex;flex-direction:column;text-align:center;font-size:14px;color:#C3D0E4}\n.$ .week b{color:#fff;font-weight:600}\n.$ .bar{height:calc(var(--h)*1.7px);margin:4px 0 6px;background:#4C8DFF;transform-origin:bottom;animation:$-grow .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*50ms) backwards}\n.$ .busiest .bar{background:#F5C542;animation:$-grow .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*50ms) backwards,$-peak .3s linear .85s backwards}\n@keyframes $-grow{from{opacity:.25;transform:scaleY(0)}}\n@keyframes $-peak{from{background:#4C8DFF}}",
+   "html": "<div class='week'>{{bars}}</div>",
+   "sample": {
+    "bars": "<div class=''><b>372</b><i class='bar' style='--h:64.6;--i:0'></i>Mon</div><div class=''><b>348</b><i class='bar' style='--h:60.4;--i:1'></i>Tue</div><div class=''><b>396</b><i class='bar' style='--h:68.8;--i:2'></i>Wed</div><div class=''><b>426</b><i class='bar' style='--h:74.0;--i:3'></i>Thu</div><div class=''><b>504</b><i class='bar' style='--h:87.5;--i:4'></i>Fri</div><div class='busiest'><b>576</b><i class='bar' style='--h:100.0;--i:5'></i>Sat</div><div class=''><b>540</b><i class='bar' style='--h:93.8;--i:6'></i>Sun</div>"
+   },
+   "dax_vars": {
+    "bars": "_Bars"
+   },
+   "dax": "VAR _Week =\n    ADDCOLUMNS(\n        SUMMARIZE('Calendar', 'Calendar'[Weekday Number], 'Calendar'[Weekday Short]),   // swap in your columns\n        \"@v\", [Your Avg per Day Measure]\n    )\nVAR _Max = MAXX(_Week, [@v])\nVAR _First = MINX(_Week, 'Calendar'[Weekday Number])\nVAR _Bars =\n    CONCATENATEX(\n        _Week,\n        \"<div class='\" & IF([@v] = _Max, \"busiest\", \"\") & \"'><b>\" & FORMAT([@v], \"#,##0\")\n            & \"</b><i class='bar' style='--h:\" & FORMAT(DIVIDE([@v], _Max, 0) * 100, \"0.0\")\n            & \";--i:\" & ('Calendar'[Weekday Number] - _First) & \"'></i>\" & 'Calendar'[Weekday Short] & \"</div>\",\n        \"\",\n        'Calendar'[Weekday Number], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.1,
+   "min_size": "490 by 250 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "bar-race",
+   "name": "Bar race",
+   "group": 1,
+   "collection": "g1",
+   "lead": "The rows start in last period's order, then move to this period's ranking.",
+   "facts": {
+    "Use it for": "Ranking sites by requests per day.",
+    "How it works": "Every row carries its old and new rank and length, so no script is needed.",
+    "Watch for": "Exact ties are split alphabetically so rows never overlap. If ties matter, show a shared rank number instead."
+   },
+   "css": ".$ .race{position:relative;width:500px;max-width:100%;height:202px}\n.$ .race div{position:absolute;inset:0 0 auto;height:40px;display:grid;grid-template-columns:140px 1fr 44px;gap:12px;align-items:center;font-size:15px;transform:translateY(calc(var(--r1)*54px));animation:$-rank .7s cubic-bezier(.5,0,.1,1) .3s backwards}\n.$ .race i{display:block;height:24px;width:calc(var(--w1)*1%);background:#4C8DFF;animation:$-length .7s cubic-bezier(.5,0,.1,1) .3s backwards}\n.$ .race .lead i{background:#F5C542}\n.$ .race b{text-align:right;font-weight:600}\n@keyframes $-rank{from{transform:translateY(calc(var(--r0)*54px))}}\n@keyframes $-length{from{width:calc(var(--w0)*1%)}}",
+   "html": "<div class='race'>{{rows}}</div>",
+   "sample": {
+    "rows": "<div class='' style='--r0:0;--r1:1;--w0:100;--w1:88'><span>Site A</span><i></i><b>540</b></div><div class='lead' style='--r0:1;--r1:0;--w0:70;--w1:100'><span>Site B</span><i></i><b>612</b></div><div class='' style='--r0:2;--r1:3;--w0:37;--w1:32'><span>Site C</span><i></i><b>198</b></div><div class='' style='--r0:3;--r1:2;--w0:29;--w1:38'><span>Site D</span><i></i><b>233</b></div>"
+   },
+   "dax_vars": {
+    "rows": "_Rows"
+   },
+   "dax": "VAR _Base =\n    ADDCOLUMNS(\n        VALUES('Your Table'[Site]),\n        \"@c\", [Your Current Measure] + 0,            // swap in your measures\n        \"@p\", [Your Prior Measure] + 0\n    )\nVAR _Keyed = ADDCOLUMNS(_Base, \"@k\", RANKX(_Base, 'Your Table'[Site], , ASC, Dense) / 1000)\nVAR _Sort = ADDCOLUMNS(_Keyed, \"@cs\", [@c] - [@k], \"@ps\", [@p] - [@k])   // splits ties by name\nVAR _Ranked =\n    ADDCOLUMNS(\n        _Sort,\n        \"@r1\", RANKX(_Sort, [@cs], , DESC, Dense) - 1,\n        \"@r0\", RANKX(_Sort, [@ps], , DESC, Dense) - 1\n    )\nVAR _MaxC = MAXX(_Base, [@c])\nVAR _MaxP = MAXX(_Base, [@p])\nVAR _Rows =\n    CONCATENATEX(\n        _Ranked,\n        \"<div class='\" & IF([@r1] = 0, \"lead\", \"\") & \"' style='--r0:\" & [@r0] & \";--r1:\" & [@r1]\n            & \";--w0:\" & FORMAT(DIVIDE([@p], _MaxP, 0) * 100, \"0.0\")\n            & \";--w1:\" & FORMAT(DIVIDE([@c], _MaxC, 0) * 100, \"0.0\")\n            & \"'><span>\" & 'Your Table'[Site] & \"</span><i></i><b>\" & FORMAT([@c], \"#,##0\") & \"</b></div>\",\n        \"\",\n        [@r1], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Attention, one per page",
+   "length_s": 1,
+   "min_size": "530 by 230 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "donut",
+   "name": "Donut",
+   "group": 1,
+   "collection": "g1",
+   "lead": "The segments draw one after another, starting with the largest.",
+   "facts": {
+    "Use it for": "The unit status mix: online, needs service, offline.",
+    "How it works": "Each segment has a length and an offset out of 100 on the same circle.",
+    "Watch for": "Keep it to three segments and label them. Past that, use bars."
+   },
+   "css": ".$ .set{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 40px}\n.$ svg{width:200px;overflow:visible}\n.$ circle{fill:none;stroke:#1F3E7C;stroke-width:14}\n.$ .seg{stroke-dasharray:var(--len) 100;stroke-dashoffset:calc(var(--off)*-1);animation:$-segment var(--t) cubic-bezier(.5,0,.1,1) var(--wait) backwards}\n.$ text{fill:#fff;font-size:20px;font-weight:600;text-anchor:middle;animation:$-label .3s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .8s backwards}\n.$ ul{list-style:none;margin:0;padding:0;font-size:16px;line-height:2}\n.$ li::before{content:'';display:inline-block;width:12px;height:12px;margin-right:10px;background:var(--c)}\n.$ li b{font-weight:600}\n@keyframes $-segment{from{stroke-dasharray:0 100}}\n@keyframes $-label{from{opacity:0}}",
+   "html": "<div class='set'><svg viewBox='3 3 94 94'><g transform='rotate(-90 50 50)'><circle cx='50' cy='50' r='40'/><circle class='seg' style='--len:{{a}};--off:0;--t:.5s;--wait:0s;stroke:#4C8DFF' cx='50' cy='50' r='40' pathLength='100'/><circle class='seg' style='--len:{{b}};--off:{{a}};--t:.25s;--wait:.5s;stroke:#F5C542' cx='50' cy='50' r='40' pathLength='100'/><circle class='seg' style='--len:{{c}};--off:{{ab}};--t:.2s;--wait:.75s;stroke:#EF6A6A' cx='50' cy='50' r='40' pathLength='100'/></g><text x='50' y='57'>{{at}}</text></svg><ul><li style='--c:#4C8DFF'><b>{{at}}</b> Online</li><li style='--c:#F5C542'><b>{{bt}}</b> Needs service</li><li style='--c:#EF6A6A'><b>{{ct}}</b> Offline</li></ul></div>",
+   "sample": {
+    "a": "68.0",
+    "b": "22.0",
+    "c": "10.0",
+    "ab": "90.0",
+    "at": "68%",
+    "bt": "22%",
+    "ct": "10%"
+   },
+   "dax_vars": {
+    "a": "_A",
+    "b": "_B",
+    "c": "_C",
+    "ab": "_AB",
+    "at": "_AText",
+    "bt": "_BText",
+    "ct": "_CText"
+   },
+   "dax": "VAR _Online = [Units Online]                    // swap in your measures\nVAR _Service = [Units Needing Service]\nVAR _Offline = [Units Offline]\nVAR _All = _Online + _Service + _Offline\nVAR _A = FORMAT(DIVIDE(_Online, _All, 0) * 100, \"0.0\")\nVAR _B = FORMAT(DIVIDE(_Service, _All, 0) * 100, \"0.0\")\nVAR _C = FORMAT(DIVIDE(_Offline, _All, 0) * 100, \"0.0\")\nVAR _AB = FORMAT(DIVIDE(_Online + _Service, _All, 0) * 100, \"0.0\")\nVAR _AText = FORMAT(DIVIDE(_Online, _All, 0), \"0%\")\nVAR _BText = FORMAT(DIVIDE(_Service, _All, 0), \"0%\")\nVAR _CText = FORMAT(DIVIDE(_Offline, _All, 0), \"0%\")",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.1,
+   "min_size": "440 by 230 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "drop-in",
+   "name": "Drop in / out",
+   "group": 1,
+   "collection": "g1",
+   "lead": "The active filters fall into place one after another when the sites change.",
+   "facts": {
+    "Use it for": "The list of selected sites on the landing page.",
+    "How it works": "Each label drops 24 px and grows to full size on the shared spring.",
+    "Watch for": "Only the drop in works in a report. A redraw removes the old labels at once, so save the fall out for video."
+   },
+   "css": ".$ .set{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:350px;max-width:100%}\n.$ .set span{padding:10px 16px;background:#1A3873;border-radius:4px;font-size:16px;animation:$-drop .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) backwards}\n.$ .set span:nth-child(2){animation-delay:.08s}\n.$ .set span:nth-child(3){animation-delay:.16s}\n.$ .set span:nth-child(n+4){animation-delay:.24s}\n@keyframes $-drop{from{opacity:0;transform:translateY(-24px) scale(.92)}}",
+   "html": "<div class='set'>{{chips}}</div>",
+   "sample": {
+    "chips": "<span>Site A</span><span>Site B</span><span>Site C</span><span>Site D</span>"
+   },
+   "dax_vars": {
+    "chips": "_Chips"
+   },
+   "dax": "VAR _Chips =\n    CONCATENATEX(\n        VALUES('Your Table'[Site]),\n        \"<span>\" & 'Your Table'[Site] & \"</span>\",\n        \"\",\n        'Your Table'[Site], ASC\n    )",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 0.8,
+   "min_size": "380 by 80 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "card-stagger",
+   "name": "Card stagger",
+   "group": 1,
+   "collection": "g1",
+   "lead": "Cards arrive in reading order, so the eye goes left to right.",
+   "facts": {
+    "Use it for": "KPI strips on first load.",
+    "How it works": "Each card starts 100 ms after the last.",
+    "Watch for": "If your cards already fade in, don't add this on top."
+   },
+   "css": ".$ .kpi b{display:block;font-size:44px;line-height:1.15;font-weight:600}\n.$ .kpi span{font-size:14px;color:#C3D0E4}\n.$ .set{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:454px;max-width:100%}\n.$ .kpi{padding:16px;background:#1A3873;animation:$-arrive .4s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n.$ .kpi b{font-size:32px}\n.$ .kpi:nth-child(2){animation-delay:.1s}\n.$ .kpi:nth-child(3){animation-delay:.2s}\n@keyframes $-arrive{from{opacity:0;transform:translateX(-14px)}}",
+   "html": "<div class='set'><div class='kpi'><b>{{a}}</b><span>Backlog</span></div><div class='kpi'><b>{{b}}</b><span>Overdue</span></div><div class='kpi'><b>{{c}}</b><span>Avg / Day</span></div></div>",
+   "sample": {
+    "a": "402",
+    "b": "176",
+    "c": "578"
+   },
+   "dax_vars": {
+    "a": "_Backlog",
+    "b": "_Overdue",
+    "c": "_AvgDay"
+   },
+   "dax": "VAR _Backlog = FORMAT([Your Backlog Measure], \"#,##0\")   // swap in your measures\nVAR _Overdue = FORMAT([Your Overdue Measure], \"#,##0\")\nVAR _AvgDay = FORMAT([Your Avg per Day Measure], \"#,##0\")",
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 0.6,
+   "min_size": "490 by 120 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Paste as a new measure, then replace the measure and column names marked in the comments. They are placeholders, not names from your model."
+  },
+  {
+   "id": "count-up",
+   "name": "Count-up",
+   "group": 2,
+   "collection": "g1",
+   "lead": "The number counts up to its target and an underline lands beneath it.",
+   "facts": {
+    "Already built as": "KPIs count from the old value, which starts from the last figure instead of zero.",
+    "How it works": "A registered CSS number animates and a counter prints it. No script is needed.",
+    "Watch for": "CSS counters can't add a thousands separator, so keep this version under 1,000."
+   },
+   "css": "@property --n{syntax:'<integer>';inherits:false;initial-value:0}\n.$ .num::after{--n:var(--to);counter-reset:n var(--n);content:counter(n)}\n@keyframes $-count{from{--n:var(--from,0)}}\n.$ .kpi b{display:block;font-size:44px;line-height:1.15;font-weight:600}\n.$ .kpi span{font-size:14px;color:#C3D0E4}\n.$ .kpi b{font-size:64px}\n.$ .num::after{animation:$-count 1.1s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n.$ .rule{height:4px;margin:4px 0 8px;background:#F5C542;transform-origin:left;animation:$-underline .4s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .9s backwards}\n@keyframes $-underline{from{opacity:.25;transform:scaleX(0)}}",
+   "html": "<div class='kpi'><b class='num' style='--to:847'></b><div class='rule'></div><span>Requests today</span></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 1.3,
+   "min_size": "130 by 140 px",
+   "plays_in": "HTML Content. The certified version shows the final number without counting.",
+   "note": "A standalone copy with sample values."
+  },
+  {
+   "id": "ring-fill",
+   "name": "Ring fill",
+   "group": 2,
+   "collection": "g1",
+   "lead": "The arc and the number fill together.",
+   "facts": {
+    "Already built as": "Rings fill with their number."
+   },
+   "css": "@property --n{syntax:'<integer>';inherits:false;initial-value:0}\n.$ .num::after{--n:var(--to);counter-reset:n var(--n);content:counter(n)}\n@keyframes $-count{from{--n:var(--from,0)}}\n.$ .ring{position:relative;width:112px;height:112px;margin:auto}\n.$ .ring>svg:first-child{width:100%;height:100%;transform:rotate(-90deg)}\n.$ circle{fill:none;stroke:#1F3E7C;stroke-width:9}\n.$ .arc{stroke:#F5C542;stroke-dasharray:var(--p) 100;animation:$-draw .7s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n.$ .arc.done{stroke:#39C47A}\n.$ .ring b{position:absolute;inset:0;display:grid;place-items:center;grid-auto-flow:column;justify-content:center;font-size:24px;font-weight:600}\n.$ .num::after{animation:$-count .7s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards;content:counter(n) '%'}\n@keyframes $-draw{from{stroke-dasharray:0 100}}\n.$ .ring{width:200px;height:200px}",
+   "html": "<figure style='margin:0'><div class='ring'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='43'/><circle class='arc' style='--p:72' cx='50' cy='50' r='43' pathLength='100'/></svg><b class='num' style='--to:72'></b></div><figcaption></figcaption></figure>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 0.7,
+   "min_size": "230 by 240 px",
+   "plays_in": "HTML Content. The certified version shows the final number without counting.",
+   "note": "A standalone copy with sample values."
+  },
+  {
+   "id": "toggle-roll",
+   "name": "Toggle",
+   "group": 2,
+   "collection": "g1",
+   "lead": "The switch moves from Actual to Target and the number rolls with it.",
+   "facts": {
+    "Already built as": "Toggles slide. The rolling number is new and could be added to it.",
+    "Watch for": "The rolling number needs both values in the HTML, so it suits a two-way switch only."
+   },
+   "css": ".$ .set{display:flex;align-items:center;gap:28px}\n.$ .win{height:60px;overflow:hidden;white-space:nowrap;font-size:48px;line-height:60px;font-weight:600}\n.$ .win.s{height:24px;font-size:16px;line-height:24px;font-weight:400;color:#C3D0E4}\n.$ .win div{transform:translateY(-50%);animation:$-roll .6s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .3s backwards}\n.$ .win span{display:block}\n.$ .sw{width:64px;height:34px;padding:4px;border-radius:17px;background:#4C8DFF}\n.$ .sw i{display:block;width:26px;height:26px;border-radius:50%;background:#fff;transform:translateX(30px);animation:$-switch .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) .3s backwards}\n@keyframes $-roll{from{transform:none}}\n@keyframes $-switch{from{transform:none}}",
+   "html": "<div class='set'><div><div class='win'><div><span>578</span><span>650</span></div></div><div class='win s'><div><span>Actual / Day</span><span>Target / Day</span></div></div></div><div class='sw'><i></i></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Demo only",
+   "motion": "Quiet",
+   "length_s": 0.9,
+   "min_size": "220 by 120 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "A standalone copy with sample values."
+  },
+  {
+   "id": "kpi-count",
+   "name": "KPIs count from the old value",
+   "group": 0,
+   "collection": "g0",
+   "lead": "When the site or date changes, each KPI counts from its last value to the new one and the arrow nudges once.",
+   "facts": {
+    "How it works": "The script remembers the last value between redraws, which CSS alone can't do. This demo has both values written in."
+   },
+   "css": "@property --n{syntax:'<integer>';inherits:false;initial-value:0}\n.$ .num::after{--n:var(--to);counter-reset:n var(--n);content:counter(n)}\n@keyframes $-count{from{--n:var(--from,0)}}\n.$ .kpi b{display:block;font-size:44px;line-height:1.15;font-weight:600}\n.$ .kpi span{font-size:14px;color:#C3D0E4}\n.$ .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(16px,6vw,48px)}\n.$ .duo h4{margin:0 0 14px;font-size:14px;font-weight:400;color:#C3D0E4}\n.$ em{display:inline-block;margin-top:6px;font-style:normal;font-size:14px;color:#39C47A}\n.$ .old b,.$ .old em{animation:$-reload .2s linear backwards}\n.$ .new .num::after{animation:$-count .62s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n.$ .new em i{display:inline-block;font-style:normal;animation:$-nudge .5s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .38s}\n@keyframes $-reload{from{opacity:0}}\n@keyframes $-nudge{50%{transform:translateY(3px)}}",
+   "html": "<div class='duo'><div class='kpi old'><h4>Before</h4><b>214</b><span>Avg / Day</span><br><em>▼ 6%</em></div><div class='kpi new'><h4>Now</h4><b class='num' style='--from:578;--to:214'></b><span>Avg / Day</span><br><em><i>▼</i> 6%</em></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Live in the Service",
+   "motion": "Quiet",
+   "length_s": 0.9,
+   "min_size": "250 by 170 px",
+   "plays_in": "HTML Content. The certified version shows the final number without counting.",
+   "note": "Used in a live report. This is a standalone copy of the technique with sample values."
+  },
+  {
+   "id": "bars-move",
+   "name": "Bars move to their new height",
+   "group": 0,
+   "collection": "g0",
+   "lead": "After a filter change each bar moves from its old height to its new one, so you can see which hours changed.",
+   "facts": {
+    "How it works": "Each bar is matched by hour and scaled from its old height. On first load the bars still grow from zero."
+   },
+   "css": ".$ .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(16px,6vw,48px)}\n.$ .duo h4{margin:0 0 14px;font-size:14px;font-weight:400;color:#C3D0E4}\n.$ .bars{display:flex;align-items:flex-end;gap:4px;height:190px;width:250px;max-width:100%}\n.$ .bars i{flex:1;height:calc(var(--b)*1.3%);background:#4C8DFF;transform-origin:bottom}\n.$ .bars .pk{background:#F5C542}\n.$ .old i{animation:$-regrow .52s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*25ms) backwards}\n.$ .new i{animation:$-move .45s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n@keyframes $-regrow{from{opacity:.25;transform:scaleY(0)}}\n@keyframes $-move{from{transform:scaleY(calc(var(--a)/var(--b)))}}",
+   "html": "<div class='duo'><div><h4>Before</h4><div class='bars old'><i class='' style='--a:9;--b:14;--i:0'></i><i class='' style='--a:22;--b:24;--i:1'></i><i class='' style='--a:48;--b:30;--i:2'></i><i class='' style='--a:86;--b:40;--i:3'></i><i class='' style='--a:92;--b:44;--i:4'></i><i class='' style='--a:88;--b:46;--i:5'></i><i class='' style='--a:84;--b:60;--i:6'></i><i class='pk' style='--a:83;--b:74;--i:7'></i><i class='' style='--a:80;--b:66;--i:8'></i><i class='' style='--a:70;--b:52;--i:9'></i><i class='' style='--a:58;--b:40;--i:10'></i><i class='' style='--a:35;--b:30;--i:11'></i><i class='' style='--a:18;--b:22;--i:12'></i><i class='' style='--a:12;--b:14;--i:13'></i><i class='' style='--a:8;--b:10;--i:14'></i><i class='' style='--a:6;--b:6;--i:15'></i><i class='' style='--a:4;--b:4;--i:16'></i></div></div><div><h4>Now</h4><div class='bars new'><i class='' style='--a:9;--b:14;--i:0'></i><i class='' style='--a:22;--b:24;--i:1'></i><i class='' style='--a:48;--b:30;--i:2'></i><i class='' style='--a:86;--b:40;--i:3'></i><i class='' style='--a:92;--b:44;--i:4'></i><i class='' style='--a:88;--b:46;--i:5'></i><i class='' style='--a:84;--b:60;--i:6'></i><i class='pk' style='--a:83;--b:74;--i:7'></i><i class='' style='--a:80;--b:66;--i:8'></i><i class='' style='--a:70;--b:52;--i:9'></i><i class='' style='--a:58;--b:40;--i:10'></i><i class='' style='--a:35;--b:30;--i:11'></i><i class='' style='--a:18;--b:22;--i:12'></i><i class='' style='--a:12;--b:14;--i:13'></i><i class='' style='--a:8;--b:10;--i:14'></i><i class='' style='--a:6;--b:6;--i:15'></i><i class='' style='--a:4;--b:4;--i:16'></i></div></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Live in the Service",
+   "motion": "Quiet",
+   "length_s": 0.9,
+   "min_size": "580 by 260 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Used in a live report. This is a standalone copy of the technique with sample values."
+  },
+  {
+   "id": "toggle-slide",
+   "name": "Toggles slide",
+   "group": 0,
+   "collection": "g0",
+   "lead": "The highlight slides to the side you chose instead of jumping there.",
+   "facts": {
+    "How it works": "The toggles are CSS radio buttons. One marker moves with transform when :checked changes."
+   },
+   "css": ".$ .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(16px,6vw,48px)}\n.$ .duo h4{margin:0 0 14px;font-size:14px;font-weight:400;color:#C3D0E4}\n.$ .tog{position:relative;display:grid;grid-template-columns:1fr 1fr;width:240px;max-width:100%;background:#1A3873;border-radius:4px;padding:3px;font-size:14px;text-align:center;line-height:36px}\n.$ .tog span{position:relative}\n.$ .tog i{position:absolute;inset:3px 50% 3px 3px;background:#4C8DFF;border-radius:3px;transform:translateX(100%)}\n.$ .old i{animation:$-jump .44s steps(1,end) backwards}\n.$ .new i{animation:$-slide .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) backwards}\n@media(max-width:480px){.$ .duo{grid-template-columns:auto}}\n@keyframes $-jump{0%{transform:none}8%{transform:translateX(100%)}}\n@keyframes $-slide{from{transform:none}}",
+   "html": "<div class='duo'><div><h4>Before</h4><div class='tog old'><i></i><span>Volume</span><span>Speed</span></div></div><div><h4>Now</h4><div class='tog new'><i></i><span>Volume</span><span>Speed</span></div></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Live in the Service",
+   "motion": "Quiet",
+   "length_s": 0.5,
+   "min_size": "560 by 110 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Used in a live report. This is a standalone copy of the technique with sample values."
+  },
+  {
+   "id": "calendar-ripple",
+   "name": "Calendar ripples out from today",
+   "group": 0,
+   "collection": "g0",
+   "lead": "The month appears outward from today, so the first thing you see is where today sits in the schedule.",
+   "facts": {
+    "How it works": "Each day waits 40 ms for every cell of distance from today."
+   },
+   "css": ".$ .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(16px,6vw,48px)}\n.$ .duo h4{margin:0 0 14px;font-size:14px;font-weight:400;color:#C3D0E4}\n.$ .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:264px;max-width:100%}\n.$ .cal i{font-style:normal;font-size:13px;line-height:30px;text-align:center}\n.$ .cal .d{background:#1A3873}\n.$ .cal .now{background:#fff;color:#11295A;font-weight:600}\n.$ .old .d{animation:$-rows .36s var(--m-ease,cubic-bezier(.3,.7,.1,1)) var(--w) backwards}\n.$ .new .d{animation:$-ripple .34s var(--m-ease,cubic-bezier(.3,.7,.1,1)) var(--w) backwards}\n@keyframes $-rows{from{opacity:0;transform:translateY(4px)}}\n@keyframes $-ripple{from{opacity:0;transform:scale(.9)}}",
+   "html": "<div class='duo'><div><h4>Before</h4><div class='cal old'><i class='d' style='--w:80ms'>1</i><i class='d' style='--w:80ms'>2</i><i class='d' style='--w:80ms'>3</i><i class='d' style='--w:80ms'>4</i><i class='d' style='--w:80ms'>5</i><i class='d' style='--w:80ms'>6</i><i class='d' style='--w:80ms'>7</i><i class='d' style='--w:135ms'>8</i><i class='d' style='--w:135ms'>9</i><i class='d' style='--w:135ms'>10</i><i class='d' style='--w:135ms'>11</i><i class='d' style='--w:135ms'>12</i><i class='d now' style='--w:135ms'>13</i><i class='d' style='--w:135ms'>14</i><i class='d' style='--w:190ms'>15</i><i class='d' style='--w:190ms'>16</i><i class='d' style='--w:190ms'>17</i><i class='d' style='--w:190ms'>18</i><i class='d' style='--w:190ms'>19</i><i class='d' style='--w:190ms'>20</i><i class='d' style='--w:190ms'>21</i><i class='d' style='--w:245ms'>22</i><i class='d' style='--w:245ms'>23</i><i class='d' style='--w:245ms'>24</i><i class='d' style='--w:245ms'>25</i><i class='d' style='--w:245ms'>26</i><i class='d' style='--w:245ms'>27</i><i class='d' style='--w:245ms'>28</i><i class='d' style='--w:300ms'>29</i><i class='d' style='--w:300ms'>30</i><i></i><i></i><i></i><i></i><i></i></div></div><div><h4>Now</h4><div class='cal new'><i class='d' style='--w:204ms'>1</i><i class='d' style='--w:165ms'>2</i><i class='d' style='--w:126ms'>3</i><i class='d' style='--w:89ms'>4</i><i class='d' style='--w:57ms'>5</i><i class='d' style='--w:40ms'>6</i><i class='d' style='--w:57ms'>7</i><i class='d' style='--w:200ms'>8</i><i class='d' style='--w:160ms'>9</i><i class='d' style='--w:120ms'>10</i><i class='d' style='--w:80ms'>11</i><i class='d' style='--w:40ms'>12</i><i class='d now' style='--w:0ms'>13</i><i class='d' style='--w:40ms'>14</i><i class='d' style='--w:204ms'>15</i><i class='d' style='--w:165ms'>16</i><i class='d' style='--w:126ms'>17</i><i class='d' style='--w:89ms'>18</i><i class='d' style='--w:57ms'>19</i><i class='d' style='--w:40ms'>20</i><i class='d' style='--w:57ms'>21</i><i class='d' style='--w:215ms'>22</i><i class='d' style='--w:179ms'>23</i><i class='d' style='--w:144ms'>24</i><i class='d' style='--w:113ms'>25</i><i class='d' style='--w:89ms'>26</i><i class='d' style='--w:80ms'>27</i><i class='d' style='--w:89ms'>28</i><i class='d' style='--w:233ms'>29</i><i class='d' style='--w:200ms'>30</i><i></i><i></i><i></i><i></i><i></i></div></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Live in the Service",
+   "motion": "Quiet",
+   "length_s": 0.7,
+   "min_size": "610 by 230 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Used in a live report. This is a standalone copy of the technique with sample values."
+  },
+  {
+   "id": "ring-number",
+   "name": "Rings fill with their number",
+   "group": 0,
+   "collection": "g0",
+   "lead": "The arc and the percentage move together, and a site that reaches 100% gets one tick.",
+   "facts": {
+    "How it works": "The arc and the number share one duration and one easing. Gold is in progress, green is complete."
+   },
+   "css": "@property --n{syntax:'<integer>';inherits:false;initial-value:0}\n.$ .num::after{--n:var(--to);counter-reset:n var(--n);content:counter(n)}\n@keyframes $-count{from{--n:var(--from,0)}}\n.$ .set{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 32px}\n.$ figure{margin:0;text-align:center;font-size:14px;color:#C3D0E4}\n.$ figure b{color:#fff}\n.$ .ring{position:relative;width:112px;height:112px;margin:auto}\n.$ .ring>svg:first-child{width:100%;height:100%;transform:rotate(-90deg)}\n.$ circle{fill:none;stroke:#1F3E7C;stroke-width:9}\n.$ .arc{stroke:#F5C542;stroke-dasharray:var(--p) 100;animation:$-draw .7s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n.$ .arc.done{stroke:#39C47A}\n.$ .ring b{position:absolute;inset:0;display:grid;place-items:center;grid-auto-flow:column;justify-content:center;font-size:24px;font-weight:600}\n.$ .num::after{animation:$-count .7s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards;content:counter(n) '%'}\n@keyframes $-draw{from{stroke-dasharray:0 100}}\n.$ .tick{position:absolute;right:0;top:0;width:28px;animation:$-tick .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) .7s backwards}\n.$ .tick circle{fill:#39C47A;stroke:none}\n.$ .tick path{fill:none;stroke:#0A1A3C;stroke-width:2.6}\n@keyframes $-tick{from{opacity:0;transform:scale(.6)}}",
+   "html": "<div class='set'><figure><div class='ring'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='43'/><circle class='arc done' style='--p:100' cx='50' cy='50' r='43' pathLength='100'/></svg><b class='num' style='--to:100'></b><svg class='tick' viewBox='0 0 26 26'><circle cx='13' cy='13' r='13'/><path d='M7.5 13.5l3.6 3.4 7.4-7.6'/></svg></div><figcaption>Site D</figcaption></figure><figure><div class='ring'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='43'/><circle class='arc' style='--p:98' cx='50' cy='50' r='43' pathLength='100'/></svg><b class='num' style='--to:98'></b></div><figcaption>Site A</figcaption></figure><figure><div class='ring'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='43'/><circle class='arc' style='--p:80' cx='50' cy='50' r='43' pathLength='100'/></svg><b class='num' style='--to:80'></b></div><figcaption>Site C</figcaption></figure><figure><div class='ring'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='43'/><circle class='arc' style='--p:23' cx='50' cy='50' r='43' pathLength='100'/></svg><b class='num' style='--to:23'></b></div><figcaption>Site B</figcaption></figure></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Live in the Service",
+   "motion": "Quiet",
+   "length_s": 1.2,
+   "min_size": "580 by 170 px",
+   "plays_in": "HTML Content. The certified version shows the final number without counting.",
+   "note": "Used in a live report. This is a standalone copy of the technique with sample values."
+  },
+  {
+   "id": "one-spring",
+   "name": "One spring for every pop",
+   "group": 0,
+   "collection": "g0",
+   "lead": "Every pop uses the same spring: a 6% overshoot that settles in 0.52 seconds.",
+   "facts": {
+    "How it works": "The curve is sampled from a real spring into a CSS linear() list. It needs Chromium 113 or later, which Desktop and the Service both have."
+   },
+   "css": ".$ .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(16px,6vw,48px)}\n.$ .duo h4{margin:0 0 14px;font-size:14px;font-weight:400;color:#C3D0E4}\n.$ .sq{width:120px;height:120px;border-radius:4px}\n.$ .old{background:#8CC4F5;animation:$-overshoot .55s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards}\n.$ .new{background:#F5C542;animation:$-spring .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) backwards}\n@keyframes $-overshoot{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.08)}}\n@keyframes $-spring{from{opacity:0;transform:scale(.75)}}",
+   "html": "<div class='duo'><div><h4>Before</h4><div class='sq old'></div></div><div><h4>Now</h4><div class='sq new'></div></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Live in the Service",
+   "motion": "Quiet",
+   "length_s": 0.6,
+   "min_size": "320 by 190 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Used in a live report. This is a standalone copy of the technique with sample values."
+  },
+  {
+   "id": "event-progress",
+   "name": "Schedule chips show progress",
+   "group": 0,
+   "collection": "g0",
+   "lead": "A thin line fills to the share of days gone, and a live dot marks the project that is running.",
+   "facts": {
+    "How it works": "DAX works out the days elapsed and CSS draws the fill."
+   },
+   "css": ".$ .set{display:grid;gap:12px;width:380px;max-width:100%}\n.$ .chip{background:#1A3873;border-radius:4px;overflow:hidden}\n.$ .line{height:4px;width:var(--p);background:#F5C542;transform-origin:left;animation:$-fill .8s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .15s backwards}\n.$ .chip div+div{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:12px 16px;font-size:14px;color:#C3D0E4}\n.$ .chip b{font-size:16px;color:#fff;font-weight:600}\n.$ .chip span:nth-child(even){text-align:right}\n.$ .live{color:#39C47A}\n.$ .live i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#39C47A;animation:$-live 2.4s ease-in-out infinite}\n@keyframes $-fill{from{opacity:.25;transform:scaleX(0)}}\n@keyframes $-live{50%{opacity:.35}}",
+   "html": "<div class='set'><div class='chip'><div class='line' style='--p:75%'></div><div><b>Project A</b><span class='live'><i></i>Live</span><span>Day 45 of 60</span><span>15 days left</span></div></div><div class='chip'><div class='line' style='--p:0%'></div><div><b>Project B</b><span>In 14 days</span><span>Mar 2 to Mar 31</span><span>30 days</span></div></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Live in the Service",
+   "motion": "Quiet",
+   "length_s": 2.4,
+   "min_size": "410 by 190 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Used in a live report. This is a standalone copy of the technique with sample values."
+  },
+  {
+   "id": "overdue-cue",
+   "name": "Overdue requests flash once",
+   "group": 0,
+   "collection": "g0",
+   "lead": "The oldest requests flash once when the page loads, then stay red.",
+   "facts": {
+    "How it works": "One 0.9 second pulse on overdue rows only. It never repeats."
+   },
+   "css": ".$ .rows{width:420px;max-width:100%}\n.$ .rows div{display:flex;justify-content:space-between;gap:16px;padding:12px 14px;border-bottom:1px solid #274680;animation:$-row .42s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*50ms) backwards}\n.$ .rows div:last-child{border:0}\n.$ .rows .hot{animation:$-row .42s var(--m-ease,cubic-bezier(.3,.7,.1,1)) backwards,$-cue .9s ease-out .45s}\n.$ .hot b{color:#EF6A6A}\n.$ b{font-weight:600}\n@keyframes $-row{from{opacity:0;transform:translateX(-14px)}}\n@keyframes $-cue{0%{background:#EF6A6A00}25%{background:#EF6A6A66}100%{background:#EF6A6A00}}",
+   "html": "<div class='rows'><div class='hot'><span>Unit A, power fault</span><b>61 days</b></div><div style='--i:1'><span>Unit B, worn label</span><b>25 days</b></div><div style='--i:2'><span>Unit C, loose panel</span><b>18 days</b></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Live in the Service",
+   "motion": "Attention, one per page",
+   "length_s": 1.4,
+   "min_size": "450 by 180 px",
+   "plays_in": "HTML Content and the certified HTML Content Secure",
+   "note": "Used in a live report. This is a standalone copy of the technique with sample values."
+  },
+  {
+   "id": "zoom-in",
+   "name": "Zoom in",
+   "group": 3,
+   "collection": "g3",
+   "lead": "The camera moves to one KPI just before you talk about it.",
+   "facts": {
+    "Use it for": "A recorded walkthrough, before the Avg / Day comment.",
+    "In PowerPoint": "Morph between the full page and an enlarged copy."
+   },
+   "css": ".$ .pg{position:relative;width:440px;height:264px;background:#11295A;overflow:hidden}\n.$ .side{position:absolute;left:0;top:0;bottom:0;width:48px;background:#1A3873}\n.$ .bar{position:absolute;left:56px;right:8px;top:8px;height:28px;background:#1A3873}\n.$ .body{position:absolute;left:56px;right:8px;top:44px;bottom:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:66px 1fr;gap:8px}\n.$ .body>div{background:#1A3873;padding:8px 10px;font-size:13px;line-height:1.3;color:#C3D0E4}\n.$ .body b{display:block;font-size:22px;line-height:1.2;color:#fff;font-weight:600}\n.$ .body .wide{grid-column:span 3;display:flex;align-items:flex-end;gap:6px}\n.$ .wide i{flex:1;background:#4C8DFF}\n.$ .body{transform-origin:50% 14%;transform:translateX(-24px) scale(2.1);animation:$-camera 1.2s cubic-bezier(.5,0,.1,1) .4s backwards}\n.$ .side,.$ .bar{opacity:0;animation:$-frame .5s linear .4s backwards}\n.$ .body .k1,.$ .body .k3,.$ .k1 b,.$ .k3 b{color:transparent;animation:$-text .4s linear .4s backwards}\n.$ .k2{outline:2px solid #F5C542;animation:$-outline .3s linear 1.5s backwards}\n@keyframes $-camera{from{transform:none}}\n@keyframes $-frame{from{opacity:1}}\n@keyframes $-text{from{color:#C3D0E4}}\n@keyframes $-outline{from{outline-color:#F5C54200}}",
+   "html": "<div class='pg'><div class='side'></div><div class='bar'></div><div class='body'><div class='k1'>Requests<b>1,284</b></div><div class='k2'>Avg / Day<b>578</b></div><div class='k3'>Online<b>92%</b></div><div class='wide'><i style='height:22%'></i><i style='height:48%'></i><i style='height:86%'></i><i style='height:92%'></i><i style='height:88%'></i><i style='height:84%'></i><i style='height:83%'></i><i style='height:80%'></i><i style='height:70%'></i><i style='height:58%'></i><i style='height:35%'></i><i style='height:18%'></i></div></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.8,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "zoom-out",
+   "name": "Zoom out",
+   "group": 3,
+   "collection": "g3",
+   "lead": "Starts on one KPI, then pulls back to show the whole page.",
+   "facts": {
+    "Use it for": "Closing a walkthrough on the full Today page.",
+    "In PowerPoint": "The same two slides as Zoom in, in reverse order."
+   },
+   "css": ".$ .pg{position:relative;width:440px;height:264px;background:#11295A;overflow:hidden}\n.$ .side{position:absolute;left:0;top:0;bottom:0;width:48px;background:#1A3873}\n.$ .bar{position:absolute;left:56px;right:8px;top:8px;height:28px;background:#1A3873}\n.$ .body{position:absolute;left:56px;right:8px;top:44px;bottom:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:66px 1fr;gap:8px}\n.$ .body>div{background:#1A3873;padding:8px 10px;font-size:13px;line-height:1.3;color:#C3D0E4}\n.$ .body b{display:block;font-size:22px;line-height:1.2;color:#fff;font-weight:600}\n.$ .body .wide{grid-column:span 3;display:flex;align-items:flex-end;gap:6px}\n.$ .wide i{flex:1;background:#4C8DFF}\n.$ .body{transform-origin:100% 14%;animation:$-camera 1.2s cubic-bezier(.5,0,.1,1) .5s backwards}\n.$ .side,.$ .bar{animation:$-frame .5s linear 1.2s backwards}\n.$ .k1,.$ .k2,.$ .k1 b,.$ .k2 b{animation:$-text .5s linear 1.2s backwards}\n@keyframes $-text{from{color:transparent}}\n@keyframes $-camera{from{transform:scale(2.1)}}\n@keyframes $-frame{from{opacity:0}}",
+   "html": "<div class='pg'><div class='side'></div><div class='bar'></div><div class='body'><div class='k1'>Requests<b>1,284</b></div><div class='k2'>Avg / Day<b>578</b></div><div class='k3'>Online<b>92%</b></div><div class='wide'><i style='height:22%'></i><i style='height:48%'></i><i style='height:86%'></i><i style='height:92%'></i><i style='height:88%'></i><i style='height:84%'></i><i style='height:83%'></i><i style='height:80%'></i><i style='height:70%'></i><i style='height:58%'></i><i style='height:35%'></i><i style='height:18%'></i></div></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.7,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "word-swap",
+   "name": "Word swap",
+   "group": 3,
+   "collection": "g3",
+   "lead": "One word is struck out and the new one takes its place.",
+   "facts": {
+    "Use it for": "A status change in a deck, such as \"stable\" becoming \"rising\"."
+   },
+   "css": ".$ p{margin:0;font-size:34px}\n.$ .slot{display:inline-grid}\n.$ .slot>*{grid-area:1/1;font-weight:600}\n.$ .was{position:relative;opacity:0;color:#C3D0E4;animation:$-leave .3s ease-in .9s backwards}\n.$ .was::after{content:'';position:absolute;left:-3px;right:-3px;top:56%;height:3px;background:#EF6A6A;transform-origin:left;animation:$-strike .35s cubic-bezier(.5,0,.1,1) .3s backwards}\n.$ .is{color:#F5C542;animation:$-enter .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) 1.05s backwards}\n@keyframes $-leave{from{opacity:1}to{opacity:0;transform:translateY(16px)}}\n@keyframes $-strike{from{opacity:.25;transform:scaleX(0)}}\n@keyframes $-enter{from{opacity:0;transform:translateY(-24px)}}",
+   "html": "<p>Demand is <span class='slot'><span class='was'>stable</span><span class='is'>rising</span></span></p>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.6,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "letter-stagger",
+   "name": "Letter stagger",
+   "group": 3,
+   "collection": "g3",
+   "lead": "The letters rise into place one by one.",
+   "facts": {
+    "Use it for": "The title card for a section.",
+    "Watch for": "Screen readers get the whole name once from the label, not letter by letter."
+   },
+   "css": ".$ div{font-size:clamp(28px,6vw,52px);font-weight:600;white-space:pre}\n.$ span{display:inline-block;animation:$-land .45s var(--m-ease,cubic-bezier(.3,.7,.1,1)) calc(var(--i)*35ms) backwards}\n@keyframes $-land{from{opacity:0;transform:translateY(22px)}}",
+   "html": "<div role='img' aria-label='Weekly review'><span style='--i:0'>W</span><span style='--i:1'>e</span><span style='--i:2'>e</span><span style='--i:3'>k</span><span style='--i:4'>l</span><span style='--i:5'>y</span><span style='--i:6'> </span><span style='--i:7'>r</span><span style='--i:8'>e</span><span style='--i:9'>v</span><span style='--i:10'>i</span><span style='--i:11'>e</span><span style='--i:12'>w</span></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 0.9,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "dot-drop",
+   "name": "Dot drop",
+   "group": 3,
+   "collection": "g3",
+   "lead": "A dot falls, bounces and becomes the O.",
+   "facts": {
+    "Use it for": "The opening of a rollout video."
+   },
+   "css": ".$ div{font-size:clamp(56px,17vw,80px);line-height:1;font-weight:700}\n.$ .o{position:relative;display:inline-block;animation:$-letter .25s linear 1s backwards}\n.$ .hold{position:relative;display:inline-block}\n.$ .hold::before{content:'';position:absolute;left:50%;top:54%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#F5C542;opacity:0;animation:$-fall 1.2s linear}\n@keyframes $-fall{0%{opacity:1;transform:translateY(-190px);animation-timing-function:ease-in}42%{transform:none;animation-timing-function:ease-out}58%{transform:translateY(-34px);animation-timing-function:ease-in}76%{opacity:1;transform:none}100%{opacity:0;transform:scale(2.4)}}\n@keyframes $-letter{from{opacity:0}}",
+   "html": "<div>REP<span class='hold'><span class='o'>O</span></span>RT</div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.3,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "slicer-drag",
+   "name": "Slicer drag",
+   "group": 3,
+   "collection": "g3",
+   "lead": "The handle moves and the bars answer.",
+   "facts": {
+    "Use it for": "A demo clip of the date slicer. Native slicers can't be animated."
+   },
+   "css": ".$ .set{width:380px;max-width:100%}\n.$ .bars{display:flex;align-items:flex-end;gap:12px;height:180px;margin-bottom:28px}\n.$ .bars i{flex:1;height:calc(var(--b)*1%);background:#4C8DFF;transform-origin:bottom;animation:$-answer 1s cubic-bezier(.5,0,.1,1) .4s backwards}\n.$ .rail{height:6px;background:#345596}\n.$ .rail i{display:block;position:relative;height:100%;width:88%;background:#8CC4F5;animation:$-drag 1s cubic-bezier(.5,0,.1,1) .4s backwards}\n.$ .rail i::after{content:'';position:absolute;right:-10px;top:-7px;width:20px;height:20px;border-radius:50%;background:#fff}\n@keyframes $-drag{from{width:6%}}\n@keyframes $-answer{from{transform:scaleY(calc(var(--a)/var(--b)))}}",
+   "html": "<div class='set'><div class='bars'><i style='--a:35;--b:88'></i><i style='--a:65;--b:47'></i><i style='--a:47;--b:100'></i><i style='--a:82;--b:41'></i><i style='--a:53;--b:71'></i></div><div class='rail'><i></i></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.4,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "tooltip-pop",
+   "name": "Tooltip pop",
+   "group": 3,
+   "collection": "g3",
+   "lead": "The cursor lands on a bar and its value appears.",
+   "facts": {
+    "Use it for": "Demo clips. Native tooltips appear at once and are easy to miss on video."
+   },
+   "css": ".$ .set{position:relative;width:360px;max-width:100%;height:222px}\n.$ .bars{position:absolute;inset:32px 0 0;display:flex;align-items:flex-end;gap:12px}\n.$ .bars i{flex:1;height:var(--h);background:#4C8DFF}\n.$ .bars .hit{background:#F5C542;animation:$-hit .15s linear .9s backwards}\n.$ .tip{position:absolute;left:58%;top:0;padding:8px 12px;background:#fff;color:#11295A;font-size:15px;white-space:nowrap;border-radius:3px;translate:-50% 0;transform-origin:50% 100%;animation:$-tip .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) .95s backwards}\n.$ svg{position:absolute;left:58%;top:68px;width:20px;animation:$-cursor .8s cubic-bezier(.5,0,.1,1) .1s backwards}\n@keyframes $-cursor{from{transform:translate(130px,130px)}}\n@keyframes $-hit{from{background:#4C8DFF}}\n@keyframes $-tip{from{opacity:0;transform:translateY(10px) scale(.9)}}",
+   "html": "<div class='set'><div class='bars'><i class='' style='--h:45%'></i><i class='' style='--h:60%'></i><i class='' style='--h:52%'></i><i class='hit' style='--h:88%'></i><i class='' style='--h:70%'></i><i class='' style='--h:40%'></i></div><div class='tip'>Thursday: <b>612</b> requests</div><svg viewBox='0 0 16 20'><path d='M1 1v15l4-4 3 7 3-1-3-7h6z' fill='#fff' stroke='#0A1A3C' stroke-width='1.2'/></svg></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.5,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "claim-lands",
+   "name": "Claim lands",
+   "group": 3,
+   "collection": "g3",
+   "lead": "One sentence fills the frame, then shrinks into the page title as the report builds around it.",
+   "facts": {
+    "Use it for": "The opening shot of a reel."
+   },
+   "css": ".$ .pg{position:relative;width:440px;height:264px;background:#11295A;overflow:hidden}\n.$ .side{position:absolute;left:0;top:0;bottom:0;width:48px;background:#1A3873}\n.$ .bar{position:absolute;left:56px;right:8px;top:8px;height:28px;background:#1A3873}\n.$ .body{position:absolute;left:56px;right:8px;top:44px;bottom:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:66px 1fr;gap:8px}\n.$ .body>div{background:#1A3873;padding:8px 10px;font-size:13px;line-height:1.3;color:#C3D0E4}\n.$ .body b{display:block;font-size:22px;line-height:1.2;color:#fff;font-weight:600}\n.$ .body .wide{grid-column:span 3;display:flex;align-items:flex-end;gap:6px}\n.$ .wide i{flex:1;background:#4C8DFF}\n.$ .claim{position:absolute;left:66px;top:11px;font-size:15px;line-height:22px;font-weight:600;white-space:nowrap;transform-origin:0 0;animation:$-claim .8s cubic-bezier(.5,0,.1,1) .8s backwards}\n.$ .side,.$ .bar{animation:$-frame .4s linear 1.3s backwards}\n.$ .body>div{animation:$-build .4s var(--m-ease,cubic-bezier(.3,.7,.1,1)) 1.5s backwards}\n.$ .k2{animation-delay:1.6s!important}.$ .k3{animation-delay:1.7s!important}.$ .wide{animation-delay:1.8s!important}\n@keyframes $-claim{from{transform:translate(-32px,96px) scale(1.85)}}\n@keyframes $-frame{from{opacity:0}}\n@keyframes $-build{from{opacity:0;transform:translateX(-14px)}}",
+   "html": "<div class='pg'><div class='side'></div><div class='bar'></div><div class='body'><div class='k1'>Requests<b>1,284</b></div><div class='k2'>Avg / Day<b>578</b></div><div class='k3'>Online<b>92%</b></div><div class='wide'><i style='height:22%'></i><i style='height:48%'></i><i style='height:86%'></i><i style='height:92%'></i><i style='height:88%'></i><i style='height:84%'></i><i style='height:83%'></i><i style='height:80%'></i><i style='height:70%'></i><i style='height:58%'></i><i style='height:35%'></i><i style='height:18%'></i></div></div><div class='claim'>Site A is up 12% this week</div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 2.2,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "strip-back",
+   "name": "Strip-back",
+   "group": 3,
+   "collection": "g3",
+   "lead": "The navigation and header slide away and the data grows to fill the frame.",
+   "facts": {
+    "Use it for": "The shot before a close-up."
+   },
+   "css": ".$ .pg{position:relative;width:440px;height:264px;background:#11295A;overflow:hidden}\n.$ .side{position:absolute;left:0;top:0;bottom:0;width:48px;background:#1A3873}\n.$ .bar{position:absolute;left:56px;right:8px;top:8px;height:28px;background:#1A3873}\n.$ .body{position:absolute;left:56px;right:8px;top:44px;bottom:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:66px 1fr;gap:8px}\n.$ .body>div{background:#1A3873;padding:8px 10px;font-size:13px;line-height:1.3;color:#C3D0E4}\n.$ .body b{display:block;font-size:22px;line-height:1.2;color:#fff;font-weight:600}\n.$ .body .wide{grid-column:span 3;display:flex;align-items:flex-end;gap:6px}\n.$ .wide i{flex:1;background:#4C8DFF}\n.$ .side{transform:translateX(-100%);animation:$-side .6s cubic-bezier(.5,0,.1,1) .4s backwards}\n.$ .bar{transform:translateY(-140%);animation:$-header .6s cubic-bezier(.5,0,.1,1) .4s backwards}\n.$ .body{inset:8px;animation:$-fill .8s cubic-bezier(.5,0,.1,1) .5s backwards}\n@keyframes $-side{from{transform:none}}\n@keyframes $-header{from{transform:none}}\n@keyframes $-fill{from{left:56px;top:44px}}",
+   "html": "<div class='pg'><div class='side'></div><div class='bar'></div><div class='body'><div class='k1'>Requests<b>1,284</b></div><div class='k2'>Avg / Day<b>578</b></div><div class='k3'>Online<b>92%</b></div><div class='wide'><i style='height:22%'></i><i style='height:48%'></i><i style='height:86%'></i><i style='height:92%'></i><i style='height:88%'></i><i style='height:84%'></i><i style='height:83%'></i><i style='height:80%'></i><i style='height:70%'></i><i style='height:58%'></i><i style='height:35%'></i><i style='height:18%'></i></div></div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.3,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "cursor-click",
+   "name": "Cursor click",
+   "group": 3,
+   "collection": "g3",
+   "lead": "A cursor travels to the control and presses it, and the toggle answers.",
+   "facts": {
+    "Use it for": "Showing how the report works without a screen recording."
+   },
+   "css": ".$ .set{position:relative;width:340px;max-width:100%;padding:60px 20px}\n.$ .tog{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#1A3873;border-radius:4px;padding:3px;text-align:center;line-height:44px}\n.$ .tog span{position:relative}\n.$ .tog i{position:absolute;inset:3px 50% 3px 3px;background:#4C8DFF;border-radius:3px;transform:translateX(100%);animation:$-answer .52s var(--m-spring,linear(0,0.05,0.17,0.324,0.485,0.635,0.765,0.87,0.948,1.003,1.038,1.057,1.063,1.061,1.055,1.045,1.035,1.025,1.017,1.01,1.004,1.001,0.998,0.997,1)) 1s backwards}\n.$ .ring{position:absolute;left:70%;top:50%;width:44px;height:44px;margin:-22px;border:3px solid #F5C542;border-radius:50%;opacity:0;animation:$-press .5s ease-out .95s}\n.$ svg{position:absolute;left:70%;top:50%;width:22px;animation:$-travel .8s cubic-bezier(.5,0,.1,1) .1s backwards}\n@keyframes $-travel{from{transform:translate(80px,80px)}}\n@keyframes $-press{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.7)}}\n@keyframes $-answer{from{transform:none}}",
+   "html": "<div class='set'><div class='tog'><i></i><span>Volume</span><span>Speed</span></div><div class='ring'></div><svg viewBox='0 0 16 20'><path d='M1 1v15l4-4 3 7 3-1-3-7h6z' fill='#fff' stroke='#0A1A3C' stroke-width='1.2'/></svg></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.5,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "filter-panel",
+   "name": "Filter panel",
+   "group": 3,
+   "collection": "g3",
+   "lead": "The filter panel slides in from the right while the page dims behind it.",
+   "facts": {
+    "Use it for": "Walkthrough videos. The native filter pane can't do this."
+   },
+   "css": ".$ .pg{position:relative;width:440px;height:264px;background:#11295A;overflow:hidden}\n.$ .side{position:absolute;left:0;top:0;bottom:0;width:48px;background:#1A3873}\n.$ .bar{position:absolute;left:56px;right:8px;top:8px;height:28px;background:#1A3873}\n.$ .body{position:absolute;left:56px;right:8px;top:44px;bottom:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:66px 1fr;gap:8px}\n.$ .body>div{background:#1A3873;padding:8px 10px;font-size:13px;line-height:1.3;color:#C3D0E4}\n.$ .body b{display:block;font-size:22px;line-height:1.2;color:#fff;font-weight:600}\n.$ .body .wide{grid-column:span 3;display:flex;align-items:flex-end;gap:6px}\n.$ .wide i{flex:1;background:#4C8DFF}\n.$ .shade{position:absolute;inset:0;background:#0A1A3Cb3;animation:$-dim .4s linear .3s backwards}\n.$ .panel{position:absolute;inset:0 0 0 auto;width:180px;padding:16px;background:#F4F8FC;color:#11295A;font-size:14px;line-height:2.1;animation:$-panel .55s var(--m-ease,cubic-bezier(.3,.7,.1,1)) .3s backwards}\n.$ .panel b{display:block;font-size:16px}\n@keyframes $-dim{from{opacity:0}}\n@keyframes $-panel{from{transform:translateX(100%)}}",
+   "html": "<div class='pg'><div class='side'></div><div class='bar'></div><div class='body'><div class='k1'>Requests<b>1,284</b></div><div class='k2'>Avg / Day<b>578</b></div><div class='k3'>Online<b>92%</b></div><div class='wide'><i style='height:22%'></i><i style='height:48%'></i><i style='height:86%'></i><i style='height:92%'></i><i style='height:88%'></i><i style='height:84%'></i><i style='height:83%'></i><i style='height:80%'></i><i style='height:70%'></i><i style='height:58%'></i><i style='height:35%'></i><i style='height:18%'></i></div></div><div class='shade'></div><div class='panel'><b>Sites</b>✓ Site A<br>Site B<br>Site C<br>Site D</div></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 0.8,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "wheel-pie",
+   "name": "Wheel",
+   "group": 3,
+   "collection": "g3",
+   "lead": "One sweep opens the whole circle clockwise, segment by segment.",
+   "facts": {
+    "In PowerPoint": "Entrance: Wheel, 1 Spoke.",
+    "In a report": "Use Donut, which shows the same thing and is easier to read.",
+    "How it works": "One circle holds all the segments and a moving clip uncovers it, so the sweep never pauses between them.",
+    "Watch for": "Use it for two or three parts of a whole. For anything you need to compare, use bars."
+   },
+   "css": ".$ .set{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 40px}\n.$ .pie{width:200px;height:200px;border-radius:50%;animation:$-sweep .9s linear .1s backwards}\n.$ ul{list-style:none;margin:0;padding:0;font-size:16px;line-height:2}\n.$ li::before{content:'';display:inline-block;width:12px;height:12px;margin-right:10px;background:var(--c)}\n.$ li b{font-weight:600}\n@keyframes $-sweep{0%{clip-path:polygon(50% 50%,50% 0,50% 0,50% 0,50% 0,50% 0,50% 0)}12.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 0,100% 0,100% 0,100% 0)}37.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,100% 100%,100% 100%,100% 100%)}62.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 100%,0 100%)}87.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 0,0 0)}100%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 0,50% 0)}}",
+   "html": "<div class='set'><div class='pie' style='background:conic-gradient(#4C8DFF 0 {{a}}%,#F5C542 {{a}}% {{ab}}%,#EF6A6A {{ab}}% 100%)'></div><ul><li style='--c:#4C8DFF'><b>{{at}}</b> Online</li><li style='--c:#F5C542'><b>{{bt}}</b> Needs service</li><li style='--c:#EF6A6A'><b>{{ct}}</b> Offline</li></ul></div>",
+   "sample": {
+    "a": "68.0",
+    "ab": "90.0",
+    "at": "68%",
+    "bt": "22%",
+    "ct": "10%"
+   },
+   "dax_vars": {
+    "a": "_A",
+    "ab": "_AB",
+    "at": "_AText",
+    "bt": "_BText",
+    "ct": "_CText"
+   },
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "highlight-sweep",
+   "name": "Highlight sweep",
+   "group": 3,
+   "collection": "g3",
+   "lead": "One band of light crosses the headline figure and its outline turns gold for a moment.",
+   "facts": {
+    "Use it for": "A title card or a recorded walkthrough.",
+    "How it works": "A flat translucent band moves across a clipped card.",
+    "Watch for": "It draws the eye without saying why, so it is the weakest of the set. Prefer Arrow flip when something actually changed."
+   },
+   "css": ".$ .kpi b{display:block;font-size:44px;line-height:1.15;font-weight:600}\n.$ .kpi span{font-size:14px;color:#C3D0E4}\n.$ .kpi{position:relative;overflow:hidden;width:260px;padding:20px 24px;background:#1A3873;border:2px solid #1A3873;animation:$-outline 1s linear .1s}\n.$ .kpi::after{content:'';position:absolute;inset:0 auto 0 0;width:64px;background:#ffffff24;transform:translateX(-80px) skewX(-14deg);animation:$-band .9s cubic-bezier(.5,0,.1,1) .1s}\n@keyframes $-band{to{transform:translateX(300px) skewX(-14deg)}}\n@keyframes $-outline{50%{border-color:#F5C542}}",
+   "html": "<div class='kpi'><span>Requests, 7 days</span><b>{{value}}</b></div>",
+   "sample": {
+    "value": "1,284"
+   },
+   "dax_vars": {
+    "value": "_Value"
+   },
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 1.1,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  },
+  {
+   "id": "morph-button",
+   "name": "Morph button",
+   "group": 3,
+   "collection": "g3",
+   "lead": "The button becomes a spinner while it works, then a tick when it finishes.",
+   "facts": {
+    "Use it for": "A demo clip.",
+    "How it works": "Three phases on one timeline: shrink, spin, confirm.",
+    "Watch for": "This copy is timed, not connected to anything. In use, a script must start it on click and show the tick only when the job really finishes, or it is a fake button."
+   },
+   "css": ".$ .btn{display:grid;place-items:center;width:160px;height:52px;border-radius:26px;background:#4C8DFF;color:#071330;font-size:17px;font-weight:600;overflow:hidden;animation:$-shape 2.6s linear}\n.$ .btn>*{grid-area:1/1}\n.$ .word{animation:$-word 2.6s linear}\n.$ svg{width:26px;fill:none;stroke:#071330;stroke-width:3;opacity:0}\n.$ .spin{animation:$-spin 2.6s linear}\n.$ .ok{animation:$-ok 2.6s linear}\n@keyframes $-shape{0%,8%{width:160px;background:#4C8DFF}20%,52%{width:52px;background:#4C8DFF}58%,84%{width:52px;background:#39C47A}100%{width:160px;background:#4C8DFF}}\n@keyframes $-word{0%,6%{opacity:1}12%,90%{opacity:0}100%{opacity:1}}\n@keyframes $-spin{0%,16%{opacity:0;transform:none}20%,50%{opacity:1}54%,100%{opacity:0;transform:rotate(900deg)}}\n@keyframes $-ok{0%,56%{opacity:0;stroke-dashoffset:100}60%{opacity:1}70%,82%{opacity:1;stroke-dashoffset:0}88%,100%{opacity:0;stroke-dashoffset:0}}",
+   "html": "<div class='btn'><span class='word'>Export</span><svg class='spin' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' pathLength='100' stroke-dasharray='30 100'/></svg><svg class='ok' viewBox='0 0 24 24'><path d='M6 12.5l4 4 8-8.5' pathLength='100' stroke-dasharray='100'/></svg></div>",
+   "sample": {},
+   "dax_vars": {},
+   "dax": null,
+   "status": "Video only",
+   "motion": null,
+   "length_s": 2.6,
+   "min_size": null,
+   "plays_in": null,
+   "note": "For recording or for a page outside Power BI."
+  }
+ ],
+ "motion_tokens_measure": "HTML - Motion Tokens =\n\"<style>\n:root{\n--ml-blue:#4C8DFF;      /* bars, active */\n--ml-sky:#8CC4F5;       /* lines */\n--ml-gold:#F5C542;      /* peak, focus */\n--ml-green:#39C47A;     /* fewer, done */\n--ml-red:#EF6A6A;       /* more, over the limit */\n--ml-panel:#1A3873;     /* cards */\n--ml-track:#345596;     /* empty track, dimmed bars */\n--ml-rule:#274680;      /* row lines */\n--ml-soft:#C3D0E4;      /* secondary text */\n--ml-font:'Segoe UI',Arial,sans-serif\n}\n</style>\"",
+ "powerpoint_map": [
+  [
+   "Fade, Float In",
+   "Opacity, with a small move upward",
+   "Card stagger",
+   "card-stagger"
+  ],
+  [
+   "Wipe, From Left or From Bottom",
+   "A bar scales from its base, or a clip uncovers it",
+   "Bars grow",
+   "bars-grow"
+  ],
+  [
+   "Wheel",
+   "A moving clip opens the circle",
+   "Wheel",
+   "wheel-pie"
+  ],
+  [
+   "Zoom, Grow & Turn",
+   "Scale on the shared spring",
+   "One spring for every pop",
+   "one-spring"
+  ],
+  [
+   "Motion Path",
+   "The marker moves to a position the measure sets",
+   "Marker travels to today",
+   "path-milestone"
+  ],
+  [
+   "Emphasis: Object Color",
+   "The others dim and the measure picks which one stays",
+   "Everything dims but one",
+   "color-focus"
+  ],
+  [
+   "Exit, then Entrance",
+   "The old value leaves as the new one arrives",
+   "Old value leaves, new one enters",
+   "exit-swap"
+  ],
+  [
+   "Morph",
+   "Start and finish positions of the same object",
+   "Morph a card into its detail",
+   "morph-detail"
+  ],
+  [
+   "After Previous, Delay",
+   "The delay on each step, shown as bars on the timeline",
+   "Converter",
+   "convert"
+  ],
+  [
+   "On Click",
+   "Not available. Steps run on their own, or use a bookmark",
+   "",
+   ""
+  ]
+ ]
+}
