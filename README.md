@@ -6,7 +6,7 @@ A live library of 59 animation patterns for Power BI.
 Hover to preview one, open it to slow it down or scrub it on a timeline, then copy a DAX measure that plays it in the HTML Content visual.
 A converter turns an animated PowerPoint slide into the same kind of measure, without the file leaving the browser.
 
-**Live app:** not deployed yet.
+**Live app:** [power-bi-motion-lab on Streamlit](https://power-bi-motion-lab-nqzwh3smuddu5cpqiahdye.streamlit.app/)
 
 All data in the app is sample data. The DAX is template code: replace the placeholder measure and column names with your own.
 
