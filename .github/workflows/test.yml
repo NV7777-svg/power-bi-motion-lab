@@ -1,5 +1,5 @@
 name: Tests
-on: push
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
@@ -11,5 +11,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -r requirements.txt pytest
+      - run: pip install -r requirements.txt pytest playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/build_converter.py --check
       - run: python -m pytest -q
